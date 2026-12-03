@@ -13,6 +13,7 @@ import { atordoar, hitEnemy, resetAll } from './inimigos.js';
 import { areaHit, clearHazards, playerBolt, playerBurst } from './perigos.js';
 import { HEROIS } from './herois.js';
 import { ESPECIAIS, limparEspeciais } from './especiais.js';
+import { aplicarPoderes, benzido, bonus, levouDano, limparBuffs, mulDefesa, mulFolego, mulVel, semGastoFolego, usarItem } from './remedios.js';
 
 const H = () => G.heroi;
 function aplicarFicha(p, h) {
@@ -20,10 +21,10 @@ function aplicarFicha(p, h) {
   p.maxFlasks = h.flasks + (G.assist ? 2 : 0); p.flasks = p.maxFlasks;
 }
 export function criarJogadora(id, x, z, yaw) {
-  const h = HEROIS[id] || HEROIS.jaci; G.heroi = h;
+  const h = HEROIS[id] || HEROIS.jaci; G.heroi = h; G.bonus = null;
   const pl = makeEnt(h.build(), { x, z, yaw, hp: h.hp, r: .38, kind: 'player', extra: { state: 'move', stam: h.stam, stamDelay: 0, flasks: 3, maxFlasks: 3, combo: 0, queued: false, inv: false, blocking: false, atk: null, deaths: 0, kills: 0, check: V(x, 0, z), checkYaw: yaw, rollDir: V(), lastStep: 0 } });
   pl.J.tell.visible = false; aplicarFicha(pl, h);
-  G.pl = pl; G.cam.yaw = yaw;
+  G.pl = pl; G.cam.yaw = yaw; aplicarPoderes();
   return pl;
 }
 // trocar de portador na tela de escolha (o boneco é refeito no mesmo lugar)
@@ -31,7 +32,7 @@ export function trocarHeroi(id) {
   const p = G.pl, h = HEROIS[id]; if (!h || h === G.heroi) return;
   scene.remove(p.J.root); p.J.root.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
   G.heroi = h; p.J = h.build(); p.J.tell.visible = false; scene.add(p.J.root);
-  aplicarFicha(p, h); p.state = 'move'; p.st = 0;
+  aplicarFicha(p, h); G.bonus = null; aplicarPoderes(); p.state = 'move'; p.st = 0;
 }
 
 const setP = (s, extra) => { const p = G.pl; p.state = s; p.st = 0; Object.assign(p, extra || {}); };
@@ -44,7 +45,7 @@ const aimTarget = (range) => (G.lockT && !G.lockT.hidden && !G.lockT.dead) ? G.l
 function moveDir() { const fx = Math.sin(G.cam.yaw), fz = Math.cos(G.cam.yaw); return V(fx * IN.mz - fz * IN.mx, 0, fz * IN.mz + fx * IN.mx); }
 function startAttack(kind) {
   const p = G.pl, A = H().atk[kind]; if (p.stam <= 0) return false;
-  p.stam -= A.cost; p.stamDelay = .7; setP('attack', { atk: A, queued: false, fired: false, aoeDone: false }); p.hitSet.clear();
+  if (!semGastoFolego()) p.stam -= A.cost; p.stamDelay = .7; setP('attack', { atk: A, queued: false, fired: false, aoeDone: false }); p.hitSet.clear();
   const ranged = A.proj || A.mark, tg = aimTarget(ranged ? 14 : 4.4);
   if (tg) p.yaw = facing(p, tg); else { const d = moveDir(); if (d.length() > .2) p.yaw = Math.atan2(d.x, d.z); }
   p.aim = tg;
@@ -66,8 +67,8 @@ export function recoil(from) {
 export function updatePlayer(dt) {
   const p = G.pl, h = H(), PO = h.poses; p.st += dt;
   const regen = (p.blocking ? 14 : h.regen) * (G.assist ? 1.5 : 1);
-  if (p.stamDelay > 0) p.stamDelay -= dt; else p.stam = Math.min(p.maxStam, p.stam + dt * regen);
-  if (p.espCd > 0) p.espCd -= dt;
+  if (p.stamDelay > 0) p.stamDelay -= dt; else p.stam = Math.min(p.maxStam, p.stam + dt * regen * mulFolego());
+  if (p.espCd > 0) p.espCd -= dt * (1 + bonus().especial);
   const dir = moveDir(), mag = Math.min(1, dir.length()); if (mag > .01) dir.divideScalar(Math.max(mag, 1e-3));
   let pose = PO.guard, speed = 0;
   p.inv = false; p.blocking = false; p.armorOn = false;
@@ -75,13 +76,14 @@ export function updatePlayer(dt) {
   else switch (p.state) {
     case 'move': {
       if (take('dge') && p.stam > 0) {
-        p.stam -= h.roll.blink ? 22 : 20; p.stamDelay = .6; const d = mag > .2 ? dir.clone() : V(-Math.sin(p.yaw), 0, -Math.cos(p.yaw));
+        if (!semGastoFolego()) p.stam -= (h.roll.blink ? 22 : 20) * (1 - bonus().rolar); p.stamDelay = .6; const d = mag > .2 ? dir.clone() : V(-Math.sin(p.yaw), 0, -Math.cos(p.yaw));
         setP('roll', { rollDir: d, backstep: mag <= .2, blinked: false, back: false }); if (mag > .2) p.yaw = Math.atan2(d.x, d.z);
         if (h.roll.blink) SFX.blink(); else SFX.roll(); break;
       }
       if (take('atk')) { nextCombo(p); break; }
       if (take('hvy')) { startAttack('hv'); break; }
       if (take('heal')) { if (p.flasks > 0 && p.hp < p.maxHp) setP('heal'); else SFX.tick(); break; }
+      if (take('cha')) usarItem();
       if (take('esp')) {
         const E = ESPECIAIS[h.id];
         if (E && !(p.espCd > 0) && p.stam > 0) { setP('especial', { esp: E, espFeito: false }); p.espCd = E.cd; const tg = !E.livre && (G.lockT && !G.lockT.hidden ? G.lockT : softTarget(9)); if (tg) p.yaw = facing(p, tg); else if (mag > .2) p.yaw = Math.atan2(dir.x, dir.z); if (E.inicio) E.inicio(p); break; }
@@ -92,8 +94,8 @@ export function updatePlayer(dt) {
       p.blocking = IN.blk && p.stam > 0;
       p.blockT = p.blocking ? (p.wasBlk ? p.blockT + dt : 0) : 0; p.wasBlk = p.blocking;
       const running = IN.run && mag > .5 && p.stam > 1 && !p.blocking;
-      speed = mag * (p.blocking ? 1.25 : running ? h.run : h.walk) * (G.fase.slow || 1);
-      if (running) { p.stam -= dt * 9; p.stamDelay = .25; }
+      speed = mag * (p.blocking ? 1.25 : running ? h.run : h.walk) * (G.fase.slow || 1) * mulVel();
+      if (running && !semGastoFolego()) { p.stam -= dt * 9 * (1 - bonus().correr); p.stamDelay = .25; }
       const lt = G.lockT && !G.lockT.hidden ? G.lockT : null;
       if (lt && !running) p.yaw = turnTo(p.yaw, facing(p, lt), dt * 10);
       else if (mag > .1) p.yaw = turnTo(p.yaw, Math.atan2(dir.x, dir.z), dt * 11);
@@ -162,7 +164,7 @@ export function updatePlayer(dt) {
     case 'heal': {
       const T = h.healT;
       pose = mixPose(PO.guard, POSE.heal, Math.min(1, p.st / .3), p.pose);
-      if (!p.healed && p.st > T) { p.healed = true; p.flasks--; p.hp = Math.min(p.maxHp, p.hp + h.heal); SFX.heal(); sparks(V(p.pos.x, p.pos.y + 1.2, p.pos.z), 18, 1.2, h.frio ? 1 : 0, 1.2); }
+      if (!p.healed && p.st > T) { p.healed = true; p.flasks--; p.hp = Math.min(p.maxHp, p.hp + h.heal + bonus().cura); SFX.heal(); sparks(V(p.pos.x, p.pos.y + 1.2, p.pos.z), 18, 1.2, h.frio ? 1 : 0, 1.2); }
       moveEnt(p, dir.x * mag * .8 * dt, dir.z * mag * .8 * dt);
       if (p.st > T + .45) setP('move', { healed: false });
       break;
@@ -204,6 +206,13 @@ function finish(p, pose, dt) {
 export function hurtPlayer(dmg, from, o = {}) {
   const p = G.pl; if (p.dead || p.inv || G.game !== 'play') return false;
   if (G.assist) dmg *= .5;
+  // lambedor de Dona Socorro: o assobio (orbes, penas e anéis de fogo) não alcança quem está benzido
+  if (o.fire && benzido()) { sparks(V(p.pos.x, p.pos.y + 1.2, p.pos.z), 8, 1.6, 1, 1); return false; }
+  dmg *= mulDefesa(); if (o.leve) dmg *= 1 - bonus().leve;
+  // escudo de cera de carnaúba segura o golpe antes da vida
+  if (p.escudo > 0 && !o.leve) { const a = Math.min(p.escudo, dmg); p.escudo -= a; dmg -= a; if (dmg <= .01) { SFX.shield(); sparks(V(p.pos.x, p.pos.y + 1.2, p.pos.z), 14, 2.4, .8); hitstop(.04); if (p.escudo <= 0) showBanner('O escudo de cera quebrou', '', true, 1); return true; } }
+  levouDano();
+  if (bonus().espinhos && from && from.def && !o.fire && dist(p, from) < 3.6) hitEnemy(from, { dmg: bonus().espinhos });
   const blocked = !o.unblockable && p.state === 'move' && p.blocking && Math.abs(angDiff(p.yaw, facing(p, from))) < 1.4;
   const kb = V(p.pos.x - from.pos.x, 0, p.pos.z - from.pos.z); if (kb.lengthSq() < 1e-6) kb.set(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)); kb.normalize();
   if (o.leve) {
@@ -216,7 +225,7 @@ export function hurtPlayer(dmg, from, o = {}) {
     if (!from.boss || from.poiseMax) { if (from.poiseMax) from.poise -= 45; atordoar(from, from.boss ? .9 : 1.2, V(from.pos.x - p.pos.x, 0, from.pos.z - p.pos.z).normalize().multiplyScalar(3)); }
     showBanner('Aparo!', '', false, .9);
   } else if (blocked) {
-    p.stam -= dmg * H().block; p.stamDelay = .9; SFX.block(); sparks(V(p.pos.x - kb.x * .4, p.pos.y + 1.25, p.pos.z - kb.z * .4), 16, 3.5, .8); hitstop(.05); shake(.15);
+    p.stam -= dmg * H().block * (1 - bonus().bloqueio); p.stamDelay = .9; SFX.block(); sparks(V(p.pos.x - kb.x * .4, p.pos.y + 1.25, p.pos.z - kb.z * .4), 16, 3.5, .8); hitstop(.05); shake(.15);
     if (p.stam < 0) { p.stam = 0; p.hp -= dmg * .45; setP('hurt', { hurtT: .75, kb: kb.multiplyScalar(3) }); showBanner('Guarda quebrada', '', true, 1.2); }
     else { p.hp -= dmg * .1; moveEnt(p, kb.x * .25, kb.z * .25); }
   } else if (p.armorOn) {
@@ -237,7 +246,7 @@ export function respawn() {
   const p = G.pl; p.dead = false; p.hp = p.maxHp; p.stam = p.maxStam; p.flasks = p.maxFlasks;
   p.pos.copy(p.check); p.pos.y = groundY(p.pos.x, p.pos.z); p.yaw = p.checkYaw; G.cam.yaw = p.checkYaw;
   p.J.body.rotation.x = 0; p.J.root.visible = true; setP('move');
-  clearHazards(); resetAll(); limparEspeciais(); p.espCd = 0;
+  clearHazards(); resetAll(); limparEspeciais(); limparBuffs(); p.espCd = 0; p.regenCha = null;
   if (G.fase.onRespawn) G.fase.onRespawn();
   G.fadeT = 0;
 }

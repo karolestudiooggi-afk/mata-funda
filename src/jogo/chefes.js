@@ -55,7 +55,7 @@ const GOLPES = {
   salto: () => ({ special: 'salto', min: 4.2, max: 15, cool: 6.5, w: 1.2 }),
   orbes: (c, k) => ({ special: 'orbes', min: 2.8, max: 99, cool: 3.8 + (k.nOrbes || 3) * .5, w: 1.4 }),
   chuva: () => ({ special: 'ashrain', min: 0, max: 99, cool: 8.5, w: 1.0 }),
-  sumico: () => ({ special: 'vanish', min: 0, max: 99, cool: 7.5, w: .9, when: e => e.hp < e.maxHp * .8 }),
+  sumico: () => ({ special: 'vanish', min: 0, max: 99, cool: 7.5, w: .9, when: e => e.hp < e.maxHp * .8 && !e.naLuz }),
   teleporte: () => ({ special: 'vanish', min: 0, max: 3.4, cool: 6, w: 1.3, when: e => e.hp < e.maxHp * .85 }),
 };
 

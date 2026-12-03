@@ -114,6 +114,7 @@ export function plantar(acc, y, o = {}) {
 export function casa(x, y, z, ry, o = {}) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g);
   const w = o.w || 5, d = o.d || 4, h = o.h || 2.6, parede = o.caiada ? MAT.cal : MAT.barro;
+  g.userData.alto = h + 1.35; // onde fica a cumeeira (a Pisadeira pousa ali)
   g.add(mk(boxGeo(w, h, d), parede, [0, h / 2, 0]));
   // telhado de duas águas
   const tl = Math.hypot(d / 2 + .5, 1.4);

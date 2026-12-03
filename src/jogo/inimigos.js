@@ -10,6 +10,7 @@ import { inArc, makeEnt, moveEnt, surfY } from './fisica.js';
 import { hurtPlayer } from './jogadora.js';
 import { ashRain, fireRing, fireball } from './perigos.js';
 import { M, P, POSE, applyPose, buildRig, mixPose } from './rig.js';
+import { mulDano, temBuff } from './remedios.js';
 import { modeloCapanga, modeloEspantalho, modeloFeitor, modeloQueimador, modeloVaqueiroAss, modeloVulto } from './vestes.js';
 
 // ---------- materiais extras (depois de buildMaterials) ----------
@@ -110,6 +111,7 @@ export function hitEnemy(e, A) {
   const pl = G.pl;
   if (e.hidden || e.airY > 1.2) return 'miss';
   if (e.invuln) { SFX.block(); sparks(V(e.pos.x, e.pos.y + 1.3 * e.J.scale, e.pos.z), 10, 2.5, .8); return 'immune'; }
+  if (temBuff('quebra')) A = { ...A, breaker: true }; // chá de quebra-pedra
   const front = Math.abs(angDiff(e.yaw, facing(e, pl))) < 1.25;
   if (e.def.shield && front && (e.state === 'idle' || e.state === 'chase' || e.state === 'return')) {
     const sp = V(e.pos.x + Math.sin(e.yaw) * .5, e.pos.y + 1.15, e.pos.z + Math.cos(e.yaw) * .5);
@@ -124,12 +126,15 @@ export function hitEnemy(e, A) {
 }
 function hurtEnemy(e, dmg, heavy) {
   const pl = G.pl;
+  // chás, poderes do caderno e o Encantado vulnerável (berrante, vagalume, forró, fornalha)
+  dmg *= mulDano(); if (G.now < (e.vulneravel || 0)) dmg *= 1.5;
+  if (temBuff('fogo')) { dmg += 8; sparks(V(e.pos.x, e.pos.y + 1.1 * e.J.scale, e.pos.z), 8, 2.6, 0, 1.4); }
   e.hp -= dmg; e.flash = .18; SFX.hit(); hitstop(heavy ? .1 : .06); shake(heavy ? .32 : .16);
   sparks(V(e.pos.x, e.pos.y + 1.1 * e.J.scale, e.pos.z), heavy ? 26 : 16, heavy ? 5 : 3.6);
   if (e.def.feathers) feathers(V(e.pos.x, e.pos.y + 1.2 * e.J.scale, e.pos.z), heavy ? 10 : 5, 2);
   if (e.hp <= 0) { killEnemy(e); return 'kill'; }
   if (e.poiseMax) {
-    e.poise -= heavy ? 55 : 20;
+    e.poise -= (heavy ? 55 : 20) * (temBuff('quebra') ? 2 : 1);
     if (e.poise <= 0 && e.state !== 'eclipse' && e.state !== 'vanish') { e.poise = e.poiseMax; setE(e, 'stagger', { stagT: e.boss ? 1.4 : 1.0, kb: null }); showBanner('Postura quebrada', '', false, 1.1); }
   } else if (e.state !== 'strike' || heavy) setE(e, 'stagger', { stagT: heavy ? .85 : .45, kb: V(e.pos.x - pl.pos.x, 0, e.pos.z - pl.pos.z).normalize().multiplyScalar(heavy ? 4 : 2.2) });
   if (e.state === 'idle' || e.state === 'return') setE(e, 'chase');
@@ -211,6 +216,23 @@ const SPECIAL = {
     }
     return pose;
   },
+  // a Pisadeira pula para um telhado, agacha lá em cima e depois cai em cima de você
+  telhado(e, dt) {
+    const pl = G.pl, T = e.tl, T1 = .95; if (!T) { setE(e, 'chase'); return e.def.idle; }
+    let pose;
+    if (e.st < T1) {
+      const k = e.st / T1; e.pos.x = lerp(T.from.x, T.to.x, k); e.pos.z = lerp(T.from.z, T.to.z, k); e.pos.y = groundY(e.pos.x, e.pos.z);
+      e.airY = lerp(T.h0, T.h, k) + Math.sin(k * Math.PI) * 3.2; pose = mixPose(e.def.idle, POSE.cDashA, Math.min(1, k * 3), e.pose);
+      e.yaw = turnTo(e.yaw, Math.atan2(T.to.x - T.from.x, T.to.z - T.from.z), dt * 8);
+      if (!e.vfx) { e.vfx = true; SFX.vanish(); feathers(V(e.pos.x, e.pos.y + 1, e.pos.z), 20, 2.6); }
+    } else {
+      e.airY = T.h; e.pos.x = T.to.x; e.pos.z = T.to.z; e.yaw = turnTo(e.yaw, facing(e, pl), dt * 5);
+      pose = mixPose(POSE.cDashA, e.def.idle, .45, e.pose); e.glow = Math.min(1, (e.st - T1) / T.espera);
+      if (!e.shrieked && e.st > T1 + .2) { e.shrieked = true; SFX.shriek(); }
+      if (e.st > T1 + T.espera) { e.vfx = false; e.shrieked = false; e.tl = null; setE(e, 'salto', { saltoH0: T.h, lp: null }); }
+    }
+    return pose;
+  },
   // o Bispo ergue a mão e solta orbes fantasmas, um de cada vez; eles perseguem você
   orbes(e, dt) {
     const pl = G.pl, O = e.def.orbes, pose = mixPose(e.def.idle, POSE.bpCast, easeIO(Math.min(1, e.st / .35)), e.pose);
@@ -235,14 +257,14 @@ const SPECIAL = {
         e.lp = { from: e.pos.clone(), to }; groundMark(to.x, surfY(to.x, to.z), to.z, 3.0, T3 - e.st, [1, .85, .4]);
         SFX.vanish(); sparks(V(e.pos.x, e.pos.y + .3, e.pos.z), 30, 3, 1, .6); shockRing(V(e.pos.x, surfY(e.pos.x, e.pos.z), e.pos.z), { color: [1, .85, .5], k: 1.4, grow: 5, life: .35 });
       }
-      const k = Math.min(1, (e.st - T0) / (T1 - T0)); e.airY = Math.sin(k * Math.PI / 2) * H;
+      const k = Math.min(1, (e.st - T0) / (T1 - T0)), h0 = Math.min(e.saltoH0 || 0, H); e.airY = h0 + Math.sin(k * Math.PI / 2) * (H - h0);
       e.pos.x = lerp(e.lp.from.x, e.lp.to.x, k); e.pos.z = lerp(e.lp.from.z, e.lp.to.z, k); e.yaw = turnTo(e.yaw, facing(e, pl), dt * 4);
       pose = mixPose(POSE.cDashA, POSE.heavyA, Math.min(1, k * 1.5), e.pose); e.glow = 1;
       if (Math.random() < dt * 30) sparks(V(e.pos.x, e.pos.y + e.airY + 1, e.pos.z), 2, 1, 1, .2);
     } else if (e.st < T3) { const k = (e.st - T2) / (T3 - T2); e.airY = H * (1 - k * k); e.pos.x = e.lp.to.x; e.pos.z = e.lp.to.z; pose = mixPose(POSE.heavyA, POSE.heavyB, k, e.pose); }
     else {
       if (!e.lp.landed) {
-        e.lp.landed = true; e.airY = 0; const to = e.lp.to, y = surfY(to.x, to.z);
+        e.lp.landed = true; e.airY = 0; e.saltoH0 = 0; const to = e.lp.to, y = surfY(to.x, to.z);
         shockRing(V(to.x, y, to.z), { color: [1, .85, .45], k: 3.4, grow: 11, life: .6 }); sparks(V(to.x, y + .2, to.z), 46, 5, 1, .9); SFX.slam(); shake(.75);
         if (!pl.inv && Math.hypot(pl.pos.x - to.x, pl.pos.z - to.z) < 3.0) hurtPlayer(34, { pos: to }, { heavy: true });
       }
@@ -295,9 +317,9 @@ function enterState(e, dt) {
 
 // ---------- atualização ----------
 // atordoar (laço, pororoca, aparo): bicho pequeno também é arrastado; o Encantado só cambaleia
-export function atordoar(e, t, kb = null) {
-  if (e.dead || e.gone || e.hidden || ['eclipse', 'vanish', 'submerged', 'enter'].includes(e.state)) return false;
-  setE(e, 'stagger', { stagT: e.boss ? Math.min(t, 1.1) : t, kb: e.boss ? null : kb }); return true;
+export function atordoar(e, t, kb = null, forte = false) {
+  if (e.dead || e.gone || e.hidden || e.airY > .6 || ['eclipse', 'vanish', 'submerged', 'enter', 'telhado', 'salto'].includes(e.state)) return false;
+  setE(e, 'stagger', { stagT: e.boss && !forte ? Math.min(t, 1.1) : t, kb: e.boss ? null : kb }); return true;
 }
 export function updateEnemy(e, dt) {
   if (e.gone) return;
@@ -340,6 +362,8 @@ export function updateEnemy(e, dt) {
     case 'chase': {
       if (!alive || (!e.boss && Math.hypot(e.home.x - e.pos.x, e.home.z - e.pos.z) > e.leash)) { setE(e, 'return'); break; }
       if (D.phase2At && !e.phase2 && e.hp < e.maxHp * D.phase2At) { e.phase2 = true; setE(e, 'eclipse'); break; }
+      // no mapa aberto o Encantado tem um rumo (o curral, a casa...) quando você está longe
+      if (e.rumo && d > (e.rumoD || 15)) { const rx = e.rumo.x - e.pos.x, rz = e.rumo.z - e.pos.z, rd = Math.hypot(rx, rz); if (rd > 1.5) { e.yaw = turnTo(e.yaw, Math.atan2(rx, rz), dt * 3); moveEnt(e, rx / rd * e.walk * dt, rz / rd * e.walk * dt); sn = e.walk / 2.7; } else e.yaw = turnTo(e.yaw, toP, dt * 2); break; }
       e.yaw = turnTo(e.yaw, toP, dt * (D.turn || 5) * enr);
       const a = e.cd <= 0 && Math.abs(angDiff(e.yaw, toP)) < .5 ? pick(e, d) : null;
       if (a) { startAtk(e, a); break; }

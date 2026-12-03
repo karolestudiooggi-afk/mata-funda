@@ -80,6 +80,9 @@ export const SFX = {
   bolthit: () => { noise(.2, { f: 4200, f2: 1500, q: 1.4, g: .2 }); tone(920, .3, { f2: 460, g: .06 }); },
   blink: () => { noise(.35, { f: 5200, f2: 900, q: 2, g: .14 }); tone(1500, .3, { type: 'triangle', f2: 500, g: .04 }); },
   frost: () => { noise(.9, { f: 6000, f2: 700, q: .8, g: .35 }); tone(130, .7, { f2: 60, g: .35 }); [1600, 2400, 3300].forEach((f, i) => tone(f, .8, { g: .04 / (i + 1), delay: .02 })); },
+  // cabrito berrando (vários juntos) e o assobio fino da Matinta
+  berro: () => { for (let i = 0; i < 5; i++) { const f = R(430, 620), d = i * .13 + R(0, .05); for (let k = 0; k < 3; k++) tone(f * (k ? 1.02 : 1), .14, { type: 'sawtooth', g: .035, f2: f * .9, delay: d + k * .09 }); } },
+  assobio: () => { tone(2100, .9, { f2: 2900, g: .05, at: .25 }); tone(2900, .7, { f2: 1900, g: .04, at: .1, delay: .95 }); },
   lantern: () => { noise(.8, { f: 200, f2: 2600, type: 'lowpass', g: .5, at: .05 }); tone(90, .6, { f2: 45, g: .4 }); },
 };
 

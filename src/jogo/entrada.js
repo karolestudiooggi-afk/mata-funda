@@ -2,13 +2,13 @@
 import { G, $ } from './estado.js';
 
 export const IN = { mx: 0, mz: 0, run: false, blk: false, block: false, tx: 0, tz: 0, tblock: false, pmx: 0, pmz: 0, pblock: false };
-const buf = { atk: -9, hvy: -9, dge: -9, heal: -9, use: -9, lock: -9, esp: -9 };
+const buf = { atk: -9, hvy: -9, dge: -9, heal: -9, use: -9, lock: -9, esp: -9, cha: -9 };
 export const press = k => { buf[k] = G.now; };
 export const take = k => { if (G.now - buf[k] < .3) { buf[k] = -9; return true; } return false; };
 export const hooks = { pause: () => { }, resume: () => { }, help: () => { }, menu: () => { }, modal: () => false };
 
 const keys = new Set();
-const KEYMAP = { Space: 'dge', KeyF: 'hvy', KeyK: 'hvy', KeyJ: 'atk', KeyR: 'heal', KeyE: 'use', KeyQ: 'lock', Tab: 'lock', KeyC: 'esp', KeyG: 'esp' };
+const KEYMAP = { Space: 'dge', KeyF: 'hvy', KeyK: 'hvy', KeyJ: 'atk', KeyR: 'heal', KeyE: 'use', KeyQ: 'lock', Tab: 'lock', KeyC: 'esp', KeyG: 'esp', KeyT: 'cha' };
 const pitch = v => Math.min(.95, Math.max(-.15, v));
 let locked = false, noLock = false, wasLocked = false, canvas = null;
 
@@ -27,6 +27,7 @@ export function initInput(cv) {
     keys.add(e.code); if (!e.repeat && KEYMAP[e.code]) press(KEYMAP[e.code]);
     if (e.code === 'Escape' || e.code === 'KeyP') hooks.pause();
     if (e.code === 'KeyM' && !e.repeat && hooks.caderno) hooks.caderno();
+    if (e.code === 'KeyV' && !e.repeat && hooks.trocarItem) hooks.trocarItem(e.shiftKey ? -1 : 1);
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
@@ -94,6 +95,7 @@ export function readPad(dt = .016) {
     const k = dt * 60; G.cam.yaw -= (ax[2] || 0) * .045 * k; G.cam.pitch = Math.min(.95, Math.max(-.15, G.cam.pitch + (ax[3] || 0) * .03 * k));
     if (down(5)) press('atk'); if (down(7)) press('hvy'); if (down(1)) press('dge'); if (down(2)) press('heal');
     if (down(0)) press('use'); if (down(3)) press('esp'); if (down(11)) press('lock');
+    if (down(12)) press('cha'); if (down(14) && hooks.trocarItem) hooks.trocarItem(-1); if (down(15) && hooks.trocarItem) hooks.trocarItem(1); // direcional: bornal
     if (down(10)) padSprint = !padSprint;                // L3 liga/desliga a corrida
     if (Math.hypot(IN.pmx, IN.pmz) < .2) padSprint = false;
     IN.padRun = padSprint;

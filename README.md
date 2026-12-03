@@ -10,19 +10,25 @@ Este projeto nasceu do motor do Ostraven (mesmo estúdio): renderização, esque
 
 Cada fase é um **mapa aberto** (uns 120 m de ponta a ponta) com estradas de terra, um mapa no canto da tela, um feixe de luz que aponta o objetivo e uma **missão diferente** antes do Encantado:
 
-| Fase | Mapa | Missão | Encantado (chefe) |
+| Fase | Mapa | Missão | Encantado (chefe), solto no mapa |
 |---|---|---|---|
-| 1 · A Roça Abandonada | casa do seu Tonho, curral, açude, casa de farinha, lajedo, cruzeiro | achar os **cinco cabritos** fugidos, chamar cada um e levar todos ao curral | **O Corpo-Seco**, debaixo do pé de juazeiro |
-| 2 · A Vila de Taipa | rua com casas, praça com coreto, capela, lagoa, feira | achar a **sanfona, a zabumba e o triângulo** (cada um com emboscada) e levar ao coreto: o forró volta a tocar | **A Pisadeira**, no terreiro atrás da capela |
-| 3 · O Canavial da Lua Cheia | engenho com moenda e roda d'água no meio de quatro canaviais | **defender o engenho** de três ondas de assombrados | **O Lobisomem**, no terreiro velho |
-| 4 · O Igarapé | lagoa grande, palafitas, sumaúma, casa da rezadeira | **colher chambá, cumaru e alecrim-pimenta** para o lambedor de Dona Socorro | **A Matinta Perera**, do outro lado da água |
-| 5 · O Coração da Mata | mata fechada com sumaúmas, lagoa e lajedo | **achar Zezinho**, o menino perdido, e levá-lo de volta para a mãe sem deixá-lo para trás | **O Mapinguari**, no coração da mata |
+| 1 · A Roça Abandonada | casa do seu Tonho, curral, açude, casa de farinha, lajedo, cruzeiro | achar os **cinco cabritos** fugidos, chamar cada um e levar todos ao curral | **O Corpo-Seco** marcha para o curral; perto dele os cabritos berram e ele se encolhe. Seu Tonho dá o **berrante** |
+| 2 · A Vila de Taipa | rua com casas, praça com coreto, capela, lagoa, feira | achar a **sanfona, a zabumba e o triângulo** (cada um com emboscada) e levar ao coreto: o forró volta a tocar | **A Pisadeira** pula de telhado em telhado atrás de você; perto do coreto o forró deixa ela tonta |
+| 3 · O Canavial da Lua Cheia | engenho com moenda e roda d'água no meio de quatro canaviais | **defender o engenho** de três ondas de assombrados | **O Lobisomem** caça você no canavial; na luz da fornalha do engenho ele não some e apanha mais |
+| 4 · O Igarapé | lagoa grande, palafitas, sumaúma, casa da rezadeira | **colher chambá, cumaru e alecrim-pimenta** para o lambedor de Dona Socorro | **A Matinta Perera** assobia de um canto do mapa e muda de lugar quando apanha; o **lambedor** protege do assobio |
+| 5 · O Coração da Mata | mata fechada com sumaúmas, lagoa e lajedo | **achar Zezinho**, o menino perdido, e levá-lo de volta para a mãe sem deixá-lo para trás | **O Mapinguari** atravessa a mata rumo à casa de Dona Cotinha; o **vagalume** do Zezinho ofusca o olho dele |
 
-Cada etapa vencida vira ponto de retorno (e devolve as garrafadas). Ao vencer, o Encantado não morre: a ferrugem cai e ele vira vagalumes.
+Não há arena fechada: o Encantado acorda no covil e anda pelo mapa do seu jeito, e o que você fez na missão vira arma contra ele. Cada etapa vencida vira ponto de retorno (e devolve as garrafadas). Ao vencer, o Encantado não morre: a ferrugem cai e ele vira vagalumes.
 
 ### Caderno de plantas
 
 Pelo caminho há **16 plantas nativas ou de quintal do Nordeste** marcadas por um brilho dourado no chão (juazeiro, mandacaru, aroeira, mastruz, erva-cidreira, cajueiro, quebra-pedra, umbuzeiro, mulungu, chambá, cumaru, alecrim-pimenta, carnaúba, jatobá, pau-d'arco-roxo e catingueira). Ao examinar uma, abre uma **ficha em pixel art** no estilo de herbário/farmacopeia: nome popular, nome científico, família, parte usada, uso popular, cuidado e uma curiosidade. As fichas ficam guardadas no **Caderno de plantas** (botão na escolha e na pausa, ou tecla **M**). As fichas trazem o uso tradicional e deixam claro que nenhuma planta deve ser usada sem orientação profissional.
+
+Cada planta também vale no jogo:
+
+- **Poder para sempre**: depois que entra no caderno, dá um bônus pequeno em todas as fases (ex.: mandacaru devolve dano de perto, aroeira faz a garrafada curar mais, umbuzeiro dá uma garrafada a mais, mulungu recarrega o especial mais rápido).
+- **Chá no bornal**: cada planta colhida vira um chá no **bornal** (canto de baixo da tela). **T** toma o chá escolhido, **V** troca (no controle, **▲** toma e **◀ ▶** trocam; no celular, toque no ícone). Cada chá tem um efeito forte: cura, escudo de cera, força do caju, sono de mulungu, lufada de catingueira, especial recarregado etc.
+- **Presentes**: o berrante do Seu Tonho, o lambedor de Dona Socorro e o vagalume do Zezinho também vão para o bornal e servem contra o Encantado da fase.
 
 ### Os Guardiões
 
@@ -36,9 +42,9 @@ Cada um tem uma **habilidade especial** (tecla **C**, **Y** no controle) que mud
 | **Dona Zefa**, a Benzedeira | ramo de arruda e terço | **Defumação**: a fumaça de arruda cura Dona Zefa e deixa lentos os assombrados que entram nela | ataca de longe com bênçãos que perseguem e a Reza Forte; some e reaparece à frente |
 
 ### Controles
-Teclado e mouse: **WASD** andar · **Shift** correr · **clique** atacar · **F** golpe forte · **botão direito** defender · **Espaço** esquivar · **R** garrafada (cura) · **C** especial · **E** falar / pegar / colher · **Q** mirar · **M** caderno de plantas · **Esc** pausa · **H** mostra/esconde as teclas.
+Teclado e mouse: **WASD** andar · **Shift** correr · **clique** atacar · **F** golpe forte · **botão direito** defender · **Espaço** esquivar · **R** garrafada (cura) · **C** especial · **T** tomar chá / usar presente · **V** trocar item · **E** falar / pegar / colher · **Q** mirar · **M** caderno de plantas · **Esc** pausa · **H** mostra/esconde as teclas.
 
-Controle (Xbox ou compatível): **RB** atacar · **RT** golpe forte · **LB/LT** defender · **B** esquivar · **X** curar · **Y** especial · **A** usar · **R3** mirar · **L3** correr · **Menu** pausa. Na escolha: **LB/RB** trocam o Guardião, **▲/▼** escolhem a fase, **A** começa, **Y** liga o modo assistido, **LT/RT** brilho.
+Controle (Xbox ou compatível): **RB** atacar · **RT** golpe forte · **LB/LT** defender · **B** esquivar · **X** curar · **Y** especial · **▲** tomar chá · **◀ ▶** trocar item · **A** usar · **R3** mirar · **L3** correr · **Menu** pausa. Na escolha: **LB/RB** trocam o Guardião, **▲/▼** escolhem a fase, **A** começa, **Y** liga o modo assistido, **LT/RT** brilho.
 
 Celular: arraste à esquerda para andar e à direita para girar a câmera; botões na tela (inclui **Especial**).
 
@@ -68,6 +74,8 @@ src/
     fases/ato1.js            as 5 receitas do Ato I (mapa, moradores, plantas e missão)
     fases/aberta.js          motor de missões: falar, resgatar, buscar, entregar, ondas, colher, encontrar, escoltar, chefe
     plantas.js               as 16 plantas, a pixel art 32×32, a ficha e o caderno
+    remedios.js              o bornal: chás, presentes das missões, poderes do caderno e os efeitos
+    fases/lutas.js           o jeito de cada Encantado andar solto pelo mapa e o que o enfraquece
     objetos.js               cabritos, menino, moradores, instrumentos do trio, zonas e o feixe do objetivo
     rig.js                   esqueleto articulado, armas (remo, facão, bastão, ramo, foice, ferrão, tocha…) e poses
     jogadora.js · perigos.js · efeitos.js · fisica.js · entrada.js · audio.js · hud.js · fluxo.js · main.js

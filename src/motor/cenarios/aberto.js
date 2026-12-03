@@ -119,11 +119,10 @@ export function gerarAberto(R0) {
       const pm = mk(pa, chaoMat(B.chaoArena || 'terraBatida', p.r * .5), [p.x, y + .03, p.z]); pm.castShadow = false; scene.add(pm);
       // borda viva com uma abertura virada para a estrada de chegada
       const ab = p.abertura ?? Math.atan2(-p.x, -p.z), ring = [];
-      for (let i = 0; i < 26; i++) { const a0 = i / 26 * 6.283, a1 = (i + 1) / 26 * 6.283, am = (a0 + a1) / 2; if (Math.cos(am - ab) > .88) continue; ring.push([p.x + Math.sin(a0) * (p.r + 1), p.z + Math.cos(a0) * (p.r + 1), p.x + Math.sin(a1) * (p.r + 1), p.z + Math.cos(a1) * (p.r + 1)]); }
+      for (let i = 0; i < 26; i++) { const a0 = i / 26 * 6.283, a1 = (i + 1) / 26 * 6.283, am = (a0 + a1) / 2; if ([0, 2.1, -2.1].some(o => Math.cos(am - ab - o) > .9)) continue; /* clareira aberta por três lados */ ring.push([p.x + Math.sin(a0) * (p.r + 1), p.z + Math.cos(a0) * (p.r + 1), p.x + Math.sin(a1) * (p.r + 1), p.z + Math.cos(a1) * (p.r + 1)]); }
       const tipo = B.bordaArena || 'mata';
       if (tipo === 'mata') bordaMata(ring, out.acc, 1); else if (tipo === 'cana') bordaCana(ring, out.acc);
       else merged(ring.flatMap(([x0, z0, x1, z1]) => tipo === 'cerca' ? cerca(x0, z0, x1, z1, altura) : [place(boxGeo(.5, 1.4, Math.hypot(x1 - x0, z1 - z0) + .1), [(x0 + x1) / 2, altura((x0 + x1) / 2, (z0 + z1) / 2) + .7, (z0 + z1) / 2], [0, Math.atan2(x1 - x0, z1 - z0), 0])]), tipo === 'cerca' ? MAT.wood : MAT.barro, true);
-      for (const [x0, z0, x1, z1] of ring) addCol((x0 + x1) / 2 + Math.sin(Math.atan2((x0 + x1) / 2 - p.x, (z0 + z1) / 2 - p.z)) * .8, (z0 + z1) / 2 + Math.cos(Math.atan2((x0 + x1) / 2 - p.x, (z0 + z1) / 2 - p.z)) * .8, 1.25);
       const luz = new THREE.PointLight(B.luzArena || 0xffd0a0, 10, p.r * 2.2, 1.5); luz.position.set(p.x, y + 9, p.z); scene.add(luz);
       if (p.arvore === 'gigante') arvoreGigante(p.x - Math.sin(ab) * (p.r - 2), y, p.z - Math.cos(ab) * (p.r - 2), 1.1);
       else if (p.arvore) out.acc.push(['arvoreViva', p.x - Math.sin(ab) * (p.r - 2.5), p.z - Math.cos(ab) * (p.r - 2.5), 2.2, 0, 0]);

@@ -250,3 +250,28 @@ button{font:inherit}
 #t-esp{right:calc(206px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom));border-color:rgba(242,182,48,.7)}
 #t-esp.pronto{background:rgba(242,182,48,.32)}
 @media (max-height:640px){.px-card{padding:12px 14px}.px-corpo{margin:8px 0 6px;gap:12px}.px-arte{width:112px}.px-nome{font-size:13px}.px-ci{font-size:19px}.px-dl{font-size:18px}.px-aviso{font-size:16px;margin:8px 0}.px-btn{min-height:42px}}
+
+/* ---------- bornal: chás e presentes ---------- */
+.bornal-wrap{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));display:grid;gap:6px;justify-items:start}
+#bornal{display:flex;gap:8px;flex-wrap:wrap;max-width:min(520px,60vw)}
+.bn{position:relative;width:46px;height:46px;padding:3px;border:0;background:#efe2bf;box-shadow:0 0 0 2px #2a1c12,0 0 0 4px #9a7240;cursor:pointer;pointer-events:auto;opacity:.82}
+.bn canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.bn.pres{box-shadow:0 0 0 2px #2a1c12,0 0 0 4px #f2b630}
+.bn.sel{opacity:1;transform:translateY(-3px);box-shadow:0 0 0 2px #2a1c12,0 0 0 4px #bfe86a,0 0 16px rgba(191,232,106,.55)}
+.bn-n{position:absolute;right:-6px;bottom:-6px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;background:#2a1c12;color:#f4e6c0;font:16px/1 'VT323',monospace}
+.bn.novo{animation:bnNovo .9s steps(3) 2}
+@keyframes bnNovo{50%{transform:translateY(-8px) scale(1.12)}}
+#bornal-nome{font:18px/1 'VT323',monospace;color:#f4e6c0;background:rgba(20,14,8,.7);padding:3px 8px;text-shadow:0 1px 2px #000}
+#buffs{font:600 14px 'Alegreya Sans',Georgia,serif;color:#bfe86a;text-shadow:0 1px 6px #000;min-height:1em}
+.touch .bornal-wrap{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 118px)}
+.touch .bn{width:42px;height:42px;opacity:1}
+.px-jogo{margin:12px 0 0;padding:8px 10px;background:#dfe8c0;box-shadow:0 0 0 2px #3a6a2a;font:20px/1.08 'VT323',monospace;color:#1f3a14}
+.px-jogo p{margin:0 0 4px}.px-jogo p:last-child{margin:0}
+.px-jogo b{font:9px/1.9 'Press Start 2P',monospace;color:#3a6a2a;margin-right:6px}
+.px-jogo i{font-style:normal;color:#5a7a4a}
+.touch .px-jogo i{display:none}
+.px-jogo em{font-style:normal;color:#3a6a2a}
+.pad .px-jogo i{display:none}
+#hud:has(#boss.on) .bornal-wrap{bottom:calc(78px + env(safe-area-inset-bottom))}
+.cad-poderes{list-style:none;margin:14px auto 0;padding:10px 14px;max-width:640px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px;text-align:left;background:#dfe8c0;box-shadow:0 0 0 2px #3a6a2a;font:19px/1.1 'VT323',monospace;color:#1f3a14}
+.cad-poderes b{font-weight:400;color:#3a6a2a}

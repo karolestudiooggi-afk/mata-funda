@@ -7,6 +7,7 @@ import { ATOS, FASES } from './fases/lista.js';
 import { HEROIS, ORDEM } from './herois.js';
 import { trocarHeroi } from './jogadora.js';
 import { refazerNPCs } from './fases/comum.js';
+import { desenharBornal, trocarItem } from './remedios.js';
 import { abrirCaderno, atualizarContador, fecharCaderno, fecharFicha, fichaAbertaAgora } from './plantas.js';
 
 export const fmt = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -16,7 +17,7 @@ export function irPara(id) { history.replaceState(null, '', location.pathname + 
 function setAssist(v) {
   G.assist = v; pref.set('assistido', v);
   document.querySelectorAll('.assist-btn').forEach(b => { b.setAttribute('aria-pressed', String(v)); b.querySelector('b').textContent = v ? 'ligado' : 'desligado'; });
-  const pl = G.pl; if (pl && G.heroi) { const m = G.heroi.flasks + (v ? 2 : 0); pl.flasks = Math.max(0, Math.min(m, pl.flasks + (m - pl.maxFlasks))); pl.maxFlasks = m; }
+  const pl = G.pl; if (pl && G.heroi) { const m = G.heroi.flasks + (v ? 2 : 0) + (G.bonus ? G.bonus.garrafas : 0); pl.flasks = Math.max(0, Math.min(m, pl.flasks + (m - pl.maxFlasks))); pl.maxFlasks = m; }
 }
 export function setBrilho(v) {
   v = Math.round(Math.min(1.8, Math.max(.7, v)) * 20) / 20; pref.set('brilho', v); if (G.setBrilho) G.setBrilho(v);
@@ -119,6 +120,8 @@ export function setupScreens(info) {
   $('#planta').addEventListener('click', e => { if (e.target.id === 'planta') fecharFicha(); });
   atualizarContador();
   hooks.caderno = () => { pause(); abrirCaderno(); $('#cad-fechar').focus(); };
+  hooks.trocarItem = d => { if (G.game === 'play') trocarItem(d); };
+  desenharBornal();
   hooks.modal = e => {
     if (fichaAbertaAgora()) { if (['KeyE', 'Enter', 'NumpadEnter', 'Escape', 'Space'].includes(e.code) && !e.repeat) { e.preventDefault(); fecharFicha(); } return true; }
     if (!$('#caderno').hidden) { if (e.code === 'Escape' || e.code === 'KeyM') { e.preventDefault(); fecharCaderno(); } return true; }

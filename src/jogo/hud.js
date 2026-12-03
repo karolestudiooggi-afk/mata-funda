@@ -49,7 +49,7 @@ export function updateHUD(dt, camera) {
   if (b) {
     const bk = Math.max(0, b.hp / b.maxHp); bLag = Math.max(bk, bLag - dt * .25);
     H.bhp.style.transform = `scaleX(${bk})`; H.bhpl.style.transform = `scaleX(${bLag})`;
-    H.boss.classList.toggle('on', b.active && !b.dead && b.state !== 'idle' && G.now - (b.shownAt || 0) > 1.5);
+    H.boss.classList.toggle('on', b.active && !b.dead && b.state !== 'idle' && G.now - (b.shownAt || 0) > 1.5 && Math.hypot(b.pos.x - pl.pos.x, b.pos.z - pl.pos.z) < 40);
   }
   const obj = G.fase.objective(); if (obj !== lastObj) { lastObj = obj; H.obj.textContent = obj; }
   const u = G.game === 'play' && !pl.dead && pl.state === 'move' ? nearUse() : null;
@@ -85,6 +85,7 @@ function minimapa(camera) {
     else if (t === 'cabrito') ponto(x, z, '#f4ecd8', 3.5);
     else if (t === 'item') ponto(x, z, '#e8a030', 4);
     else if (t === 'inimigo') ponto(x, z, '#c8343b', 2.5, false);
+    else if (t === 'chefe') ponto(x, z, '#ff5a2a', 6.5);
   }
   const a = F.alvo && F.alvo();
   if (a) { let [x, y] = tela(a[0], a[1]); const dx = x - N / 2, dy = y - N / 2, d = Math.hypot(dx, dy), m = N / 2 - 10; if (d > m) { x = N / 2 + dx / d * m; y = N / 2 + dy / d * m; }

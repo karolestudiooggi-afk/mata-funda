@@ -8,20 +8,22 @@ import { vagalumes } from '../../motor/cenarios/brasil.js';
 import { G } from '../estado.js';
 import { SFX, forro } from '../audio.js';
 import { showBanner, sparks, talk } from '../efeitos.js';
-import { clampShapes, insideShapes } from '../fisica.js';
+import { clampShapes } from '../fisica.js';
+import { aplicarPoderes, ganharCha, ganharPresente, limparBornal } from '../remedios.js';
+import { LUTAS } from './lutas.js';
 import { ativarChefe, spawnEnemy } from '../inimigos.js';
 import { registrarChefe } from '../chefes.js';
 import { vitoria } from '../fluxo.js';
 import { HEROIS } from '../herois.js';
 import { plantaNoMapa } from '../plantas.js';
 import { feixe, instrumento, morador, seguidor, zona } from '../objetos.js';
-import { chefeEspera, criarNPCs, fala, updateNPCs } from './comum.js';
+import { criarNPCs, fala, updateNPCs } from './comum.js';
 
 const NOME_ITEM = { sanfona: 'a sanfona', zabumba: 'a zabumba', triangulo: 'o triângulo' };
 
 export function criarFaseAberta(R) {
   let C = null, npcs = [], moradores = [], plantas = [], cabritos = [], itens = [], zonas = [], menino = null, fx = null;
-  let etapaI = -1, E = null, fight = false, ondaI = -1, ondaVivos = [], ondaEm = 0, surgiu = false;
+  let luta = null, presoT = 0, presoP = V(), etapaI = -1, E = null, fight = false, ondaI = -1, ondaVivos = [], ondaEm = 0, surgiu = false;
   const NV = R.nevoa || [.018, .008, .03];
   const chefe = registrarChefe(R.chefe.id, R.chefe);
   const pos = ref => {
@@ -39,7 +41,11 @@ export function criarFaseAberta(R) {
     if (E.tipo === 'buscar') { E.total = itens.length; }
     if (E.tipo === 'colher') { E.total = E.plantas.length; E.n = plantas.filter(q => E.plantas.includes(q.id) && q.colhida).length; if (E.n >= E.total) setTimeout(concluir, 1200); }
     if (E.tipo === 'ondas') { ondaI = -1; E.total = E.ondas.length; const [x, z] = pos(E.em); E.cx = x; E.cz = z; E.z0 = zona(x, z, E.r || 9, [1, .55, .3]); zonas.push(E.z0); ondaEm = G.now + 2.5; }
-    if (E.tipo === 'chefe') { const b = G.boss; b.J.root.visible = true; surgiu = true; sparks(V(b.pos.x, b.pos.y + 1.5, b.pos.z), 50, 3, 0, 1.5); }
+    if (E.tipo === 'chefe') {
+      // o Encantado acorda no covil e sai andando pelo mapa: sem arena, sem porteira
+      const b = G.boss; b.J.root.visible = true; surgiu = true; sparks(V(b.pos.x, b.pos.y + 1.5, b.pos.z), 50, 3, 0, 1.5);
+      fight = true; ativarChefe(b); luta = LUTAS[R.luta] ? LUTAS[R.luta]({ C }) : null; if (luta) luta.inicio(b);
+    }
     if (E.banner) showBanner(E.banner[0], E.banner[1] || '', E.tipo === 'chefe', 3);
     if (E.fala) fala(E.fala[0], E.fala[1], 600);
   }
@@ -49,6 +55,7 @@ export function criarFaseAberta(R) {
     // cada etapa vencida vira o novo ponto de volta, e o fôlego e as garrafadas voltam
     if (!pl.dead) { pl.check.copy(pl.pos); pl.checkYaw = pl.yaw; pl.flasks = pl.maxFlasks; pl.hp = Math.min(pl.maxHp, pl.hp + pl.maxHp * .35); }
     if (E.fim) showBanner(E.fim[0], E.fim[1] || '', false, 2.8);
+    if (E.presente) setTimeout(() => ganharPresente(E.presente), E.fim ? 3000 : 300);
     if (ef === 'forro') {
       forro(true); G.forro = true; const pc = C.palco;
       const trio = [{ nome: 'Sanfoneiro', camisa: 'chita', chapeu: 'couro', bigode: true, pele: 'peleClara', danca: true }, { nome: 'Zabumbeiro', camisa: 'panoAzul', chapeu: 'palha', pele: 'peleEscura', danca: true }, { nome: 'Triangueiro', camisa: 'panoVermelho', cabelo: 'branco', pele: 'pele', danca: true }];
@@ -77,7 +84,7 @@ export function criarFaseAberta(R) {
     if (E.tipo === 'colher') { const p = plantas.filter(q => E.plantas.includes(q.id) && !q.colhida).sort((a, b) => Math.hypot(a.x - pl.pos.x, a.z - pl.pos.z) - Math.hypot(b.x - pl.pos.x, b.z - pl.pos.z))[0]; return p ? [p.x, p.z] : null; }
     if (E.tipo === 'encontrar') return menino ? [menino.pos.x, menino.pos.z] : null;
     if (E.tipo === 'escoltar') { const [x, z] = pos(E.zona); return [x, z]; }
-    if (E.tipo === 'chefe') return [C.arena.x, C.arena.z];
+    if (E.tipo === 'chefe') { const b = G.boss; if (luta && luta.aprox && Math.hypot(b.pos.x - pl.pos.x, b.pos.z - pl.pos.z) > 14) { const q = luta.aprox(); return [q.x, q.z]; } return [b.pos.x, b.pos.z]; }
     return null;
   }
   const alvoNPC = id => moradores.find(m => m.id === id) || npcs.find(n => n.id === id);
@@ -104,7 +111,7 @@ export function criarFaseAberta(R) {
       // o Encantado espera escondido na clareira
       const A = C.arena; spawnEnemy(chefe, A.x, A.z, Math.atan2(sx - A.x, sz - A.z), { arena: [A.x, A.z], visible: false });
       // plantas do caderno
-      plantas = (R.plantas || []).map(p => { const [x, z] = pos(p); return plantaNoMapa(p.id, x, z, id => { if (E && E.tipo === 'colher' && E.plantas.includes(id)) { E.n++; if (E.n >= E.total) concluir(); } }); });
+      plantas = (R.plantas || []).map(p => { const [x, z] = pos(p); return plantaNoMapa(p.id, x, z, id => { ganharCha(id); aplicarPoderes(); if (E && E.tipo === 'colher' && E.plantas.includes(id)) { E.n++; if (E.n >= E.total) concluir(); } }); });
       // objetos de cada etapa
       for (const e of R.missao) {
         if (e.tipo === 'resgatar') cabritos = e.onde.map((ref, i) => seguidor('cabrito', ...pos(ref), i));
@@ -112,7 +119,7 @@ export function criarFaseAberta(R) {
         if (e.tipo === 'encontrar') menino = seguidor('menino', ...pos(e.onde));
       }
       for (const e of R.missao) if (e.zona && (e.tipo === 'resgatar' || e.tipo === 'escoltar')) { const [x, z] = pos(e.zona); const zr = e.raio || (C.pois[e.zona] && C.pois[e.zona].r) || 5; e.z0 = zona(x, z, zr); e.z0.ativa = false; zonas.push(e.z0); }
-      fx = feixe();
+      fx = feixe(); limparBornal();
       // o que dá para usar com E / A
       F.usaveis = [
         ...plantas.map(p => p.usavel),
@@ -125,20 +132,17 @@ export function criarFaseAberta(R) {
       ];
       if (R.build) R.build(C, F);
     },
-    bounds(p, r, e) {
-      if ((fight && e === G.pl) || (e && e === G.boss)) return clampShapes(p, r, [C.arena]);
-      clampShapes(p, r, [C.area]);
-    },
-    camClamp(p) { const d = Math.hypot(p.x, p.z), m = C.raio + 4; if (d > m) { p.x *= m / d; p.z *= m / d; } if (fight) { const A = C.arena, o = G.pl.pos; if (!insideShapes(p.x, p.z, [A], .4)) { const dx = p.x - o.x, dz = p.z - o.z, L = Math.hypot(dx, dz) || 1; let lo = 0, hi = 1; for (let i = 0; i < 12; i++) { const k = (lo + hi) / 2; if (insideShapes(o.x + dx * k, o.z + dz * k, [A], .4)) lo = k; else hi = k; } lo = Math.max(lo, Math.min(1, 1.7 / L)); p.x = o.x + dx * lo; p.z = o.z + dz * lo; p.y += (1 - lo) * .8; } } },
+    bounds(p, r) { clampShapes(p, r, [C.area]); },
+    camClamp(p) { const d = Math.hypot(p.x, p.z), m = C.raio + 4; if (d > m) { p.x *= m / d; p.z *= m / d; } },
     objective() {
       const b = G.boss; if (b.dead) return R.textos.paz;
       if (!E) return '';
-      if (E.tipo === 'chefe' && fight) return `Liberte ${R.chefe.curto}`;
+      if (E.tipo === 'chefe') { const d = Math.hypot(b.pos.x - G.pl.pos.x, b.pos.z - G.pl.pos.z); return (luta ? luta.texto() : `Liberte ${R.chefe.curto}`) + (d > 16 ? ` · ${Math.round(d)} m` : ''); }
       let t = E.texto;
       if (E.tipo === 'resgatar') t += ` · ${E.n}/${E.total}` + (cabritos.some(c => c.estado === 'seguindo') ? ` (${cabritos.filter(c => c.estado === 'seguindo').length} seguindo você)` : '');
       if (E.tipo === 'buscar' || E.tipo === 'colher') t += ` · ${E.n}/${E.total}`;
       if (E.tipo === 'ondas') t += ondaI >= 0 && ondaI < E.ondas.length ? ` · onda ${ondaI + 1}/${E.ondas.length} · faltam ${ondaVivos.filter(e => !e.dead).length}` : '';
-      const a = alvoAtual(); if (a && !(E.tipo === 'chefe' && fight)) t += ` · ${Math.round(Math.hypot(a[0] - G.pl.pos.x, a[1] - G.pl.pos.z))} m`;
+      const a = alvoAtual(); if (a) t += ` · ${Math.round(Math.hypot(a[0] - G.pl.pos.x, a[1] - G.pl.pos.z))} m`;
       return t;
     },
     alvo: () => alvoAtual(),
@@ -149,6 +153,7 @@ export function criarFaseAberta(R) {
       if (E && E.tipo === 'buscar') for (const it of itens) if (!it.pego) m.push([it.x, it.z, 'item']);
       if (E && E.tipo === 'colher') for (const p of plantas) if (E.plantas.includes(p.id) && !p.colhida) m.push([p.x, p.z, 'item']);
       for (const e of G.enemies) if (!e.dead && !e.gone && !e.hidden && e.state !== 'idle') m.push([e.pos.x, e.pos.z, 'inimigo']);
+      const b = G.boss; if (E && E.tipo === 'chefe' && b.active && !b.dead && !b.hidden && !(luta && luta.aprox && Math.hypot(b.pos.x - pl.pos.x, b.pos.z - pl.pos.z) > 14)) m.push([b.pos.x, b.pos.z, 'chefe']);
       return m;
     },
     fog() { return Math.min(NV[2], Math.max(NV[1], NV[0] + G.pl.deaths * .0015 - (G.boss.dead ? .005 : 0))); },
@@ -161,7 +166,8 @@ export function criarFaseAberta(R) {
       const fila = cabritos.filter(c => c.estado === 'seguindo').concat(menino && menino.estado === 'seguindo' ? [menino] : []);
       for (const c of cabritos) c.tick(dt, t, fila);
       if (menino) menino.tick(dt, t, fila);
-      fx.por(...(!fight && !G.boss.dead && alvoAtual() || [null, null])); fx.tick(t);
+      // o feixe aponta o objetivo; na luta, só quando o Encantado está longe
+      { const a = !G.boss.dead && alvoAtual(), pp = G.pl.pos, longe = a && Math.hypot(a[0] - pp.x, a[1] - pp.z) > 22; fx.por(...(a && (!E || E.tipo !== 'chefe' || longe) ? a : [null, null])); } fx.tick(t);
       const pl = G.pl, b = G.boss; if (!pl || G.game !== 'play' || !E) return;
       // regras de cada etapa
       if (E.tipo === 'resgatar') {
@@ -181,19 +187,20 @@ export function criarFaseAberta(R) {
         if (menino.estado === 'perdido' && Math.hypot(menino.pos.x - pl.pos.x, menino.pos.z - pl.pos.z) < 2.4) menino.estado = 'seguindo';
         if (Math.hypot(menino.pos.x - zx, menino.pos.z - zz) < (E.z0.r || 5)) { menino.estado = 'salvo'; menino.vaga = V(zx, 0, zz + 1); menino.curral = true; E.z0.ativa = false; concluir(); }
       }
-      if (E.tipo === 'chefe') {
-        const A = C.arena, dentro = Math.hypot(pl.pos.x - A.x, pl.pos.z - A.z) < A.r - 2.5;
-        if (!b.active && dentro) { fight = true; ativarChefe(b); }
-        else if (b.active && !b.dead && !fight && b.state !== 'idle' && dentro) fight = true;
+      if (E.tipo === 'chefe' && b.active && !b.dead) {
+        if (luta) luta.tick(dt, b, t);
+        // Encantado enroscado numa casa ou no canavial: dá um passo de lado
+        presoT += dt;
+        if (presoT > 2.5) { if (b.state === 'chase' && b.airY < .3 && presoP.distanceTo(b.pos) < .5 && Math.hypot(b.pos.x - pl.pos.x, b.pos.z - pl.pos.z) > 4) { const a = Math.atan2(pl.pos.x - b.pos.x, pl.pos.z - b.pos.z) + (Math.random() < .5 ? 1.5 : -1.5); b.pos.x += Math.sin(a) * 2.5; b.pos.z += Math.cos(a) * 2.5; } presoT = 0; presoP.copy(b.pos); }
       }
     },
     onBossPhase2(b) {
-      const A = C.arena, inv = R.chefe.invoca || [];
-      inv.forEach((kind, i) => { const a = i / inv.length * Math.PI * 2 + .6, r = A.r * .55; spawnEnemy(kind, A.x + Math.sin(a) * r, A.z + Math.cos(a) * r, 0, { ambush: true, summoned: true, aggro: 99, leash: 99 }); });
+      const inv = R.chefe.invoca || [];
+      inv.forEach((kind, i) => { const a = i / inv.length * Math.PI * 2 + .6, r = 5.5, p = V(b.pos.x + Math.sin(a) * r, 0, b.pos.z + Math.cos(a) * r); clampShapes(p, .5, [C.area]); spawnEnemy(kind, p.x, p.z, 0, { ambush: true, summoned: true, aggro: 99, leash: 99 }); });
     },
-    onRespawn() { fight = false; G.eclipseGoal = 0; chefeEspera(10); if (E && E.tipo === 'ondas' && !E.feito && ondaI >= 0) { ondaI = Math.max(-1, ondaI - 1); ondaVivos = []; ondaEm = G.now + 2; } },
+    onRespawn() { G.eclipseGoal = 0; if (G.boss.active && !G.boss.dead) { G.boss.cd = 3; if (luta && luta.respawn) luta.respawn(G.boss); } if (E && E.tipo === 'ondas' && !E.feito && ondaI >= 0) { ondaI = Math.max(-1, ondaI - 1); ondaVivos = []; ondaEm = G.now + 2; } },
     onBossDead(b) {
-      fight = false; G.eclipseGoal = 0; fx.por(null);
+      fight = false; G.eclipseGoal = 0; fx.por(null); if (luta) luta.fim();
       if (b) vagalumes([b.pos.x - 4, b.pos.x + 4, b.pos.z - 4, b.pos.z + 4], 120, [1, .9, .45]);
       vitoria();
     },

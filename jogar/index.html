@@ -34,6 +34,7 @@
     <div class="flasks"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="currentColor" d="M6 1h4v4l4 5v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7l4-5z"/></svg><span id="fl">3</span></div>
   </div>
   <div id="ebars" aria-hidden="true"></div>
+  <div class="bornal-wrap"><div id="bornal-nome" hidden></div><div id="bornal" hidden aria-label="Bornal: chás e presentes"></div><div id="buffs"></div></div>
   <div id="obj"></div>
   <div id="prompt"></div>
   <div id="talk"></div>
@@ -51,6 +52,7 @@
       <li><span class="k">Espaço</span> esquivar (rolar)</li>
       <li><span class="k">R</span> garrafada (cura) · <span class="k">E</span> falar / pegar / colher</li>
       <li><span class="k">C</span> especial do Guardião · <span class="k">Q</span> mirar</li>
+      <li><span class="k">T</span> tomar chá / usar presente · <span class="k">V</span> trocar</li>
       <li><span class="k">M</span> caderno de plantas · <span class="k">Esc</span> pausa</li>
     </ul>
     <ul class="gp">
@@ -60,6 +62,7 @@
       <li><span class="xb b">B</span> esquivar (rolar)</li>
       <li><span class="xb x">X</span> curar · <span class="xb a">A</span> falar / pegar / colher</li>
       <li><span class="xb y">Y</span> especial · <span class="xb">R3</span> mirar · <span class="xb">Menu</span> pausa</li>
+      <li><span class="xb">▲</span> tomar chá · <span class="xb">◀ ▶</span> trocar</li>
     </ul>
     <p>Siga o feixe de luz e o mapa no canto. Brilho dourado no chão = planta para o caderno.</p>
   </aside>
@@ -103,10 +106,10 @@
       <div><b>Botão direito</b> defender</div><div><b>F</b> golpe forte</div>
       <div><b>Espaço</b> esquivar</div><div><b>R</b> garrafada (cura)</div>
       <div><b>E</b> falar, pegar, colher</div><div><b>Q</b> mirar no inimigo</div>
-      <div><b>C</b> especial do Guardião</div><div><b>H</b> mostrar/esconder teclas</div><div><b>← →</b> trocar de Guardião aqui</div>
+      <div><b>C</b> especial do Guardião</div><div><b>T</b> tomar chá · <b>V</b> trocar</div><div><b>H</b> mostrar/esconder teclas</div><div><b>← →</b> trocar de Guardião aqui</div>
     </div>
     <button class="btn ghost cad-btn" type="button">Caderno de plantas <b class="cad-n">0/16</b></button>
-    <p class="small" id="keys-pad">Controle: analógicos movem e giram a câmera · RB atacar · RT golpe forte · LB defender · B esquivar · A interagir · X curar · Y especial · R3 mirar · Select mostra as teclas.</p>
+    <p class="small" id="keys-pad">Controle: analógicos movem e giram a câmera · RB atacar · RT golpe forte · LB defender · B esquivar · A interagir · X curar · Y especial · ▲ chá · R3 mirar · Select mostra as teclas.</p>
     <p class="small">Use fones de ouvido.</p>
   </div>
 </section>
@@ -150,6 +153,7 @@
       <div class="px-tit"><h2 class="px-nome" id="px-nome"></h2><p class="px-ci"></p></div>
     </div>
     <dl class="px-dl"></dl>
+    <div class="px-jogo"><p><b>Poder no jogo</b> <span class="pj-poder"></span></p><p><b>No bornal</b> <span class="pj-cha"><em></em><span></span></span> <i>(tome com T)</i></p></div>
     <p class="px-aviso">Ficha de jogo, com informação de uso popular. Não é receita: nenhuma planta deve ser usada sem orientação profissional.</p>
     <button class="px-btn" type="button">Guardar no caderno <span class="kb">[E]</span><span class="gp-i">[A]</span></button>
   </div>
@@ -159,7 +163,8 @@
   <div class="card wide cad-card">
     <h1 id="cad-h">Caderno de plantas</h1>
     <h2 class="cad-conta">0 de 16 plantas</h2>
-    <p class="small">Plantas nativas e de quintal do Nordeste que os Guardiões encontram pela mata. Toque numa planta achada para reler a ficha.</p>
+    <p class="small">Plantas nativas e de quintal do Nordeste que os Guardiões encontram pela mata. Cada planta achada dá um poder para sempre e, quando colhida, um chá para o bornal. Toque numa planta achada para reler a ficha.</p>
+    <ul class="cad-poderes" aria-label="Poderes que valem agora"></ul>
     <div class="cad-grid"></div>
     <div class="row"><button class="btn" id="cad-fechar" type="button">Voltar</button></div>
   </div>

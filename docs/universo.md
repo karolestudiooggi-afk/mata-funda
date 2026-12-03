@@ -48,9 +48,11 @@ Cada lugar é um mapa aberto, com gente pedindo ajuda antes do Encantado:
 4. **Igarapé** — Dona Socorro, a rezadeira, precisa de chambá, cumaru e alecrim-pimenta para o lambedor que cura a tosse da beira do rio.
 5. **Coração da Mata** — Zezinho, filho de Dona Cotinha, se perdeu atrás de um vagalume. É ele quem conta que o Mapinguari estava chorando.
 
+Depois da missão o Encantado sai do covil e anda solto pelo mapa. O que a missão deixou vira arma: o berro dos cabritos e o berrante contra o Corpo-Seco, o forró contra a Pisadeira, a luz da fornalha contra o Lobisomem, o lambedor contra o assobio da Matinta e o vagalume do Zezinho contra o olho do Mapinguari.
+
 ### O caderno de plantas
 
-Os Guardiões anotam as plantas que encontram: dezesseis espécies nativas ou de quintal do Nordeste, cada uma com uma ficha em pixel art no estilo de herbário (nome popular e científico, família, parte usada, uso popular, cuidado e curiosidade). As fichas contam o uso tradicional sem virar receita: o jogo sempre lembra que nenhuma planta se usa sem orientação profissional.
+Os Guardiões anotam as plantas que encontram (e cada uma dá um poder pequeno para sempre e um chá para o bornal): dezesseis espécies nativas ou de quintal do Nordeste, cada uma com uma ficha em pixel art no estilo de herbário (nome popular e científico, família, parte usada, uso popular, cuidado e curiosidade). As fichas contam o uso tradicional sem virar receita: o jogo sempre lembra que nenhuma planta se usa sem orientação profissional.
 
 Atos seguintes (planejados): **Ato II — O Sertão que Floresce**, **Ato III — O Rio de Prata** e **Ato IV — O Engenho de Ferro**, onde fica a moenda que espalha a Ferrugem.
 

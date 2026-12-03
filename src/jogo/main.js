@@ -8,6 +8,7 @@ import { G, $, dist, easeIO, enemiesAlive, turnTo, facing, pref } from './estado
 import { drum, music } from './audio.js';
 import { IN, gatherInput, initInput, lockPointer, press, readPad, take } from './entrada.js';
 import { updateEspeciais } from './especiais.js';
+import { updateRemedios } from './remedios.js';
 import { initFx, updateFx } from './efeitos.js';
 import { criarJogadora, respawn, softTarget, updatePlayer } from './jogadora.js';
 import { HEROIS } from './herois.js';
@@ -157,7 +158,7 @@ function frame() {
   SKY_U.uEclipse.value = ek; scene.fog.color.lerpColors(fogBase, fogRed, ek); moonL.color.lerpColors(moonBase, moonRed, ek * .85);
   hemi.color.lerpColors(hemiBase, hemiRed, ek);
   // efeitos e som
-  updateFx(dt); updateEspeciais(dt); drum(rdt);
+  updateFx(dt); updateEspeciais(dt); if (G.game === 'play') updateRemedios(dt); drum(rdt);
   const want = !!(boss && boss.active && !boss.dead && boss.state !== 'idle' && G.game === 'play');
   if (want !== musicOn) { musicOn = want; music(want); }
   for (const u of world.update) u(t);

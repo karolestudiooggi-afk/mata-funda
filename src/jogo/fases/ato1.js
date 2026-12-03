@@ -6,7 +6,8 @@ export const RECEITAS = {
   1: {
     id: 1, nome: 'A Roça Abandonada',
     desc: 'A primeira coisa que a Ferrugem comeu foi a roça do seu Tonho. O milho secou em pé e os espantalhos começaram a andar sozinhos. Na correria, os cinco cabritos dele fugiram para todo canto. Debaixo do pé de juazeiro, no fim da estrada, alguma coisa seca demais para estar viva espera.',
-    dica: 'Chame cada cabrito com E e ele segue você. Leve todos ao curral. O Corpo-Seco é lento: desvie da varrida e bata nas costas dele.',
+    dica: 'Chame cada cabrito com E e ele segue você. Leve todos ao curral. Depois o Corpo-Seco sai andando atrás deles: perto do curral os cabritos berram e ele se encolhe. O berrante (tecla T) faz o mesmo.',
+    luta: 'curral',
     fim: ['A roça respira de novo', 'Fase 1 concluída'], vitoria: ['O Corpo-Seco descansa', 'A ferrugem cai e vira vagalume'],
     visual: {
       fogColor: 0x6a4a3a, exposure: 1.22, hemi: 1.2, fill: 1.0, moon: 3.6, lightDir: [-.6, .45, -.55],
@@ -56,8 +57,8 @@ export const RECEITAS = {
       { tipo: 'resgatar', zona: 'curral', texto: 'Leve os cabritos de volta ao curral', banner: ['Os cabritos de Seu Tonho', 'Chame cada um e leve até o curral'], fim: ['Os cinco no curral', 'Seu Tonho respira aliviado'],
         onde: [{ em: 'acude', off: [9, -6] }, { em: 'farinha', off: [-4, 6] }, { em: 'lajedo', off: [-5, 7] }, { em: 'vizinho', off: [5, -4] }, { em: 'poco', off: [-6, 4] }] },
       { tipo: 'falar', com: 'tonho', texto: 'Volte e fale com Seu Tonho',
-        falas: [['Seu Tonho', 'Deus lhe pague, {voc}. Agora escute: debaixo do pé de juazeiro, no fim da estrada, tem uma coisa que não morre nem descansa.'], ['Seu Tonho', 'Foi ela que acordou os espantalhos. É o Corpo-Seco.']] },
-      { tipo: 'chefe', texto: 'Vá até o pé de juazeiro', banner: ['O Corpo-Seco se levanta', 'Debaixo do juazeiro, no fim da estrada'] },
+        presente: 'berrante', falas: [['Seu Tonho', 'Deus lhe pague, {voc}. Mas escute: debaixo do pé de juazeiro tem uma coisa que não morre nem descansa. É o Corpo-Seco, e ele vem atrás dos meus bichos.'], ['Seu Tonho', 'Leve o meu berrante. Coisa morta não aguenta barulho de bicho vivo: perto do curral, os cabritos berram junto.']] },
+      { tipo: 'chefe', texto: 'Liberte o Corpo-Seco', banner: ['O Corpo-Seco se levanta', 'Ele vai atrás dos cabritos de Seu Tonho'] },
     ],
     textos: { paz: 'A roça está em paz' },
     chefe: { id: 'corposeco', nome: 'O Corpo-Seco', curto: 'o Corpo-Seco', verbo: 'Liberte', modelo: { tipo: 'corpoSeco', arma: 'garras', escala: 1.6 },
@@ -66,7 +67,8 @@ export const RECEITAS = {
   2: {
     id: 2, nome: 'A Vila de Taipa',
     desc: 'A vila de São Bento do Rio ainda está enfeitada para a festa que não aconteceu. A Ferrugem espalhou os instrumentos do trio de forró pelos arredores, e sem música a vila não acorda: toda noite a Pisadeira desce dos telhados e senta no peito de quem dorme.',
-    dica: 'Ache a sanfona, a zabumba e o triângulo, mas cuidado: quem pega um instrumento cai numa emboscada. A Pisadeira salta dos telhados; saia do círculo no chão.',
+    dica: 'Ache a sanfona, a zabumba e o triângulo (cada um tem emboscada). Depois a Pisadeira pula de telhado em telhado atrás de você: traga ela para perto do coreto, onde o forró deixa ela tonta.',
+    luta: 'forro',
     fim: ['A vila dorme em paz', 'Fase 2 concluída'], vitoria: ['A Pisadeira descansa', 'Os sinos da capela tocam sozinhos'],
     visual: {
       fogColor: 0x1c1a2a, exposure: 1.32, hemi: 1.2, fill: 1.0, moon: 3.0, lightDir: [.4, .8, -.4],
@@ -114,7 +116,7 @@ export const RECEITAS = {
       { tipo: 'buscar', texto: 'Ache os instrumentos do trio', banner: ['O trio espalhado', 'Sanfona, zabumba e triângulo'],
         itens: [{ tipo: 'sanfona', em: 'sanfoneiro', frente: 3.2, emboscada: ['vulto', 'vulto'] }, { tipo: 'zabumba', em: 'lagoa', off: [11, -6], emboscada: ['capanga', 'vulto'] }, { tipo: 'triangulo', em: 'cruz', off: [3, 3], emboscada: ['vulto', 'queimador'] }] },
       { tipo: 'entregar', em: 'palco', acao: 'Entregar os instrumentos no coreto', texto: 'Leve os instrumentos ao coreto da praça', efeito: 'forro', fim: ['O forró voltou', 'A vila acorda com a sanfona'] },
-      { tipo: 'chefe', texto: 'Vá ao terreiro atrás da capela', banner: ['A Pisadeira desce do telhado', 'Ela não suporta barulho de festa'] },
+      { tipo: 'chefe', texto: 'Liberte a Pisadeira', banner: ['A Pisadeira acordou com o forró', 'Ela vem pelos telhados'] },
     ],
     textos: { paz: 'A vila está em paz' },
     chefe: { id: 'pisadeira', nome: 'A Pisadeira', curto: 'a Pisadeira', verbo: 'Liberte', modelo: { tipo: 'pisadeira', arma: 'garras', escala: 1.5 },
@@ -123,7 +125,8 @@ export const RECEITAS = {
   3: {
     id: 3, nome: 'O Canavial da Lua Cheia',
     desc: 'O engenho de Seu Damião é o último que ainda mói cana na região. A lua cheia já dura uma semana, e toda noite os assombrados saem do meio do canavial para quebrar a moenda. Hoje vêm todos de uma vez. E lá no terreiro velho, alguma coisa uiva.',
-    dica: 'Fique perto do engenho e segure as três ondas. O Lobisomem avança em linha reta: role para o lado no último instante e vire quando ele sumir.',
+    dica: 'Fique perto do engenho e segure as três ondas. Depois o Lobisomem te caça pelo canavial: leve ele para a luz da fornalha, onde ele não consegue sumir e apanha mais.',
+    luta: 'fornalha',
     fim: ['A lua minguou', 'Fase 3 concluída'], vitoria: ['O Lobisomem descansa', 'Debaixo da pelagem havia só um homem cansado'],
     visual: {
       fogColor: 0x1a1c28, exposure: 1.32, hemi: 1.15, fill: 1.0, moon: 3.6, lightDir: [-.3, .75, -.6],
@@ -170,8 +173,8 @@ export const RECEITAS = {
       { tipo: 'ondas', em: 'engenho', r: 10, texto: 'Defenda o engenho', banner: ['Defenda o engenho', 'Não deixe a Ferrugem chegar na moenda'], subtitulo: 'Eles vêm do meio da cana', fim: ['O engenho resistiu', 'A moenda segue girando'],
         ondas: [['espantalho', 'espantalho', 'vulto'], ['vaqueiro', 'vulto', 'espantalho', 'capanga'], ['vaqueiro', 'queimador', 'vulto', 'vulto', 'feitor']] },
       { tipo: 'falar', com: 'damiao', texto: 'Fale com Seu Damião',
-        falas: [['Seu Damião', 'Ouviu esse uivo? Isso não foi vulto, {voc}. Foi ele.'], ['Seu Damião', 'O Lobisomem mora no terreiro velho, depois do canavial. Vai com Deus.']] },
-      { tipo: 'chefe', texto: 'Vá ao terreiro velho, no fim do canavial', banner: ['O Lobisomem sente o seu cheiro', 'No terreiro velho, no fim do canavial'] },
+        falas: [['Seu Damião', 'Ouviu esse uivo? Isso não foi vulto, {voc}. Foi ele, e agora vem te caçar.'], ['Seu Damião', 'Vou acender a fornalha. Na luz do engenho o Lobisomem perde a força: traga ele pra cá.']] },
+      { tipo: 'chefe', texto: 'Liberte o Lobisomem', banner: ['O Lobisomem sente o seu cheiro', 'Ele está caçando você no canavial'] },
     ],
     textos: { paz: 'O canavial está em paz' },
     chefe: { id: 'lobisomem', nome: 'O Lobisomem', curto: 'o Lobisomem', verbo: 'Liberte', modelo: { tipo: 'lobisomem', arma: 'garras', escala: 1.75 },
@@ -180,7 +183,8 @@ export const RECEITAS = {
   4: {
     id: 4, nome: 'O Igarapé',
     desc: 'Na beira do igarapé, o povo das palafitas pegou uma tosse que não passa: é a fumaça da Ferrugem. Dona Socorro, a rezadeira, sabe fazer o lambedor que cura, mas precisa de três plantas da mata. E do outro lado da água, um assobio fino não deixa ninguém dormir.',
-    dica: 'O brilho dourado no chão marca as plantas. Colha chambá, cumaru e alecrim-pimenta e leve para Dona Socorro. A Matinta some e reaparece longe: corra até ela.',
+    dica: 'O brilho dourado no chão marca as plantas. Colha chambá, cumaru e alecrim-pimenta e leve para Dona Socorro. A Matinta assobia de um canto do mapa e, quando apanha, some e vai para outro: siga o assobio. O lambedor (tecla T) protege do assobio.',
+    luta: 'assobio',
     fim: ['O assobio parou', 'Fase 4 concluída'], vitoria: ['A Matinta Perera descansa', 'O assobio vira canto de pássaro'],
     visual: {
       fogColor: 0x1a2a22, exposure: 1.32, hemi: 1.2, fill: 1.0, moon: 3.0, lightDir: [.35, .8, -.35],
@@ -226,8 +230,8 @@ export const RECEITAS = {
       { tipo: 'colher', plantas: ['chamba', 'cumaru', 'alecrim'], texto: 'Colha as plantas do lambedor', banner: ['O lambedor de Dona Socorro', 'Chambá, cumaru e alecrim-pimenta'] },
       { tipo: 'entregar', em: { em: 'socorro', frente: 3.6 }, acao: 'Entregar as plantas a Dona Socorro', texto: 'Leve as plantas para Dona Socorro', efeito: 'lambedor', fim: ['O lambedor ferve no fogo', 'A tosse da beira do rio vai passar'] },
       { tipo: 'falar', com: 'socorro', texto: 'Fale com Dona Socorro',
-        falas: [['Dona Socorro', 'Agora escuta, {voc}: aquele assobio fino do outro lado da água é a Matinta Perera.'], ['Dona Socorro', 'Não responda o assobio. Vá até a clareira dela e liberte a coitada.']] },
-      { tipo: 'chefe', texto: 'Atravesse até a clareira da Matinta', banner: ['A Matinta Perera para de assobiar', 'Ela sabe que você está vindo'] },
+        presente: 'lambedor', falas: [['Dona Socorro', 'Agora escuta, {voc}: aquele assobio fino do outro lado da água é a Matinta Perera. Ela não vem até você: assobia de longe e muda de lugar.'], ['Dona Socorro', 'Leve um pouco do lambedor. Tomando, o assobio dela não te alcança por um tempo.']] },
+      { tipo: 'chefe', texto: 'Siga o assobio da Matinta Perera', banner: ['A Matinta Perera assobia', 'Siga o som pelo mapa'] },
     ],
     textos: { paz: 'O igarapé está em paz' },
     chefe: { id: 'matinta', nome: 'A Matinta Perera', curto: 'a Matinta Perera', verbo: 'Liberte', modelo: { tipo: 'matinta', arma: 'cajadoPenas', escala: 1.45 },
@@ -236,7 +240,8 @@ export const RECEITAS = {
   5: {
     id: 5, nome: 'O Coração da Mata',
     desc: 'Zezinho, filho de Dona Cotinha, entrou na mata atrás de um vagalume e não voltou. Lá dentro há árvores tão velhas que já viram o rio nascer, e é ali que mora o Mapinguari, o guardião mais antigo. A Ferrugem chegou até ele.',
-    dica: 'Procure Zezinho perto das sumaúmas e leve ele de volta sem andar rápido demais: se ele ficar para trás, volte para buscá-lo. O Mapinguari é lento; fique perto das pernas, longe dos braços.',
+    dica: 'Procure Zezinho perto das sumaúmas e leve ele de volta sem andar rápido demais. Depois o Mapinguari atravessa a mata rumo à casa: o vagalume do Zezinho (tecla T) ofusca o olho único dele.',
+    luta: 'vagalume',
     fim: ['O coração da mata bate de novo', 'Fase 5 concluída · Fim do Ato I'], vitoria: ['O Mapinguari descansa', 'A mata inteira suspira de alívio'],
     visual: {
       fogColor: 0x1e2a18, exposure: 1.3, hemi: 1.25, fill: 1.0, moon: 3.4, lightDir: [.2, .9, .3],
@@ -285,8 +290,8 @@ export const RECEITAS = {
       { tipo: 'encontrar', onde: { em: 'sumauma3', off: [5, 6] }, texto: 'Encontre Zezinho na mata', banner: ['Zezinho sumiu na mata', 'Procure perto das sumaúmas'] },
       { tipo: 'escoltar', zona: { em: 'cotinha', frente: 3 }, raio: 4, texto: 'Leve Zezinho de volta para Dona Cotinha', banner: ['Achou!', 'Leve Zezinho para casa sem deixar ele para trás'], fim: ['Zezinho está em casa', 'Dona Cotinha chora de alegria'] },
       { tipo: 'falar', com: 'cotinha', texto: 'Fale com Dona Cotinha',
-        falas: [['Dona Cotinha', 'Deus lhe pague, {voc}. Zezinho diz que viu um bicho do tamanho de uma casa, de um olho só.'], ['Zezinho', 'Ele tava chorando, moço. O Mapinguari tava chorando lá no meio da mata.']] },
-      { tipo: 'chefe', texto: 'Vá ao coração da mata', banner: ['O Mapinguari abre o olho', 'No coração da mata'] },
+        presente: 'vagalume', falas: [['Dona Cotinha', 'Deus lhe pague, {voc}. Zezinho diz que viu um bicho do tamanho de uma casa, de um olho só.'], ['Zezinho', 'Ele tava chorando, moço. Leva meu vagalume: o olho dele não aguenta luz.']] },
+      { tipo: 'chefe', texto: 'Liberte o Mapinguari', banner: ['O Mapinguari abre o olho', 'E vem andando para a casa de Dona Cotinha'] },
     ],
     textos: { paz: 'A mata está em paz' },
     chefe: { id: 'mapinguari', nome: 'O Mapinguari', curto: 'o Mapinguari', verbo: 'Liberte', modelo: { tipo: 'mapinguari', arma: 'garras', escala: 2.5 },
