@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mata Funda — Os Guardiões da Mata</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b0c0a">
+<meta property="og:title" content="Mata Funda — Os Guardiões da Mata">
+<meta property="og:description" content="Ação em 3D no folclore brasileiro reinventado, do estúdio Gralha Cinza. Jogue o Ato I no navegador.">
+<meta property="og:image" content="%VITE_SITE_URL%og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Mata Funda: Os Guardiões da Mata — jogo de ação em terceira pessoa no folclore brasileiro reinventado, do estúdio Gralha Cinza.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;700&family=Rye&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/estilos/site.css">
+</head>
+<body class="intro">
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<div id="loader" role="status" aria-live="polite">
+  <p class="ld-logo">Mata Funda</p>
+  <span class="ld-track"><span id="ld-bar"></span></span>
+  <p id="ld-step">Carregando o motor 3D…</p>
+</div>
+
+<div id="gate" hidden>
+  <div class="gate-in">
+    <p class="ld-logo">Mata Funda</p>
+    <p class="sub">Os Guardiões da Mata</p>
+    <button class="btn" id="enter-sound" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Entrar na mata</button>
+    <button class="linkbtn" id="enter-mute" type="button">Entrar sem som</button>
+    <p class="hint">Melhor com fones de ouvido: tem grilo, sapo e zabumba.</p>
+  </div>
+</div>
+
+<div class="bars" aria-hidden="true"><i></i><i></i></div>
+<p id="caption" aria-live="polite"></p>
+<button id="skip" class="btn ghost small" type="button">Pular abertura</button>
+
+<header class="nav">
+  <a class="brand" href="#inicio" aria-label="Gralha Cinza — início">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M5 27c0-11 9-19 19-17.5L38 14l-12.5 3.4C23.6 24 17 30.6 5 27z"/><path fill="currentColor" d="M5 27l-3 7 9.5-5.2z"/><circle cx="21.5" cy="14.5" r="1.9" fill="#f2b630"/></svg>
+    Gralha Cinza
+  </a>
+  <nav class="links" id="links" aria-label="Principal">
+    <a href="#mundo">O mundo</a><a href="#personagens">Guardiões</a><a href="#encantados">Encantados</a><a href="#jogabilidade">Jogabilidade</a><a href="/jogar">Jogar</a>
+  </nav>
+  <div class="tools">
+    <button id="sound" class="icon-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Som desligado</span></button>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <a class="btn small" href="#lista">Lista de desejos</a>
+  </div>
+</header>
+
+<main>
+  <section id="inicio" class="hero" data-shot="hero">
+    <div class="hero-in">
+      <p class="kicker">Gralha Cinza apresenta</p>
+      <h1>Mata Funda</h1>
+      <p class="sub">Os Guardiões da Mata</p>
+      <p class="lede">Um jogo de ação em terceira pessoa no folclore brasileiro reinventado. A Ferrugem enlouqueceu os Encantados, e só quatro Guardiões podem trazê-los de volta.</p>
+      <div class="ctas">
+        <a class="btn" href="/jogar"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 1l11 6-11 6z"/></svg>Jogar no navegador</a>
+        <button class="btn ghost" type="button" data-trailer>Assistir à abertura</button>
+      </div>
+      <p class="plat">PC · PlayStation 5 · Xbox Series X|S · Ato I jogável no navegador</p>
+      <p class="fallback">Seu navegador não conseguiu abrir a cena 3D, mas todo o conteúdo do site continua aqui embaixo.</p>
+    </div>
+    <a class="cue" href="#mundo">Role para entrar na mata ↓</a>
+  </section>
+
+  <section id="mundo" class="sec" data-shot="world">
+    <div class="card">
+      <h2>Onde a estrada de terra acaba</h2>
+      <p>Muito para dentro do mapa começa a Mata Funda: rios que mudam de lugar, sertão que floresce de noite e árvores tão velhas que lembram o nome de quem passou por elas. Quem cuida disso tudo são os Encantados. Há três luas, chegou pelo rio uma coisa que os mais velhos chamam de <em>Ferrugem</em>. Ela come o verde, enferruja o barro e entra no peito dos Encantados como febre.</p>
+      <dl class="places">
+        <div><dt>A Roça Abandonada</dt><dd>O milho secou em pé e os espantalhos começaram a andar sozinhos.</dd></div>
+        <div><dt>A Vila de Taipa</dt><dd>Enfeitada para a festa que não aconteceu. Ninguém dorme direito.</dd></div>
+        <div><dt>O Igarapé</dt><dd>Palafitas apagadas e um assobio fino que não vem de pássaro nenhum.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="personagens" class="sec center" data-shot="chars">
+    <div class="card narrow">
+      <h2>Os Guardiões</h2>
+      <p>Quatro pessoas fizeram um pacto com a Mata. Elas não matam os Encantados: lutam até a Ferrugem sair, e cada Encantado libertado volta a cuidar do seu pedaço de mundo.</p>
+      <nav class="roster" aria-label="Guardiões">
+        <a class="btn ghost small" href="#jaci">Jaci</a><a class="btn ghost small" href="#bento">Bento</a><a class="btn ghost small" href="#tico">Tico</a><a class="btn ghost small" href="#zefa">Dona Zefa</a>
+      </nav>
+    </div>
+  </section>
+
+  <section id="jaci" class="sec char" data-shot="jaci">
+    <article class="card">
+      <p class="role">A Filha do Rio</p>
+      <h2>Jaci Tauá</h2>
+      <blockquote>“O rio me criou. Agora é a minha vez de cuidar dele.”</blockquote>
+      <p>Ribeirinha que cresceu numa canoa. Luta com um remo-lança de pau-d'arco que o avô entalhou, e conversa com a correnteza como quem conversa com a avó.</p>
+      <div class="ability"><h3>Habilidade: Correnteza</h3><p>Defende com o remo e gasta muito menos fôlego. É a Guardiã mais fácil para começar.</p></div>
+      <div class="stats">
+        <div class="stat"><span>Força</span><i style="--v:60%"></i><b>60</b></div>
+        <div class="stat"><span>Defesa</span><i style="--v:92%"></i><b>92</b></div>
+        <div class="stat"><span>Agilidade</span><i style="--v:62%"></i><b>62</b></div>
+        <div class="stat"><span>Alcance</span><i style="--v:78%"></i><b>78</b></div>
+      </div>
+    </article>
+  </section>
+
+  <section id="bento" class="sec char" data-shot="bento">
+    <article class="card">
+      <p class="role">O Vaqueiro</p>
+      <h2>Bento Aroeira</h2>
+      <blockquote>“Boi bravo eu já peguei no laço. Assombração é só mais um.”</blockquote>
+      <p>Vaqueiro do sertão, de gibão e chapéu de couro. Fala pouco e nunca recua. O facão de lavoura dele é tão grande que corta mato e corta Ferrugem do mesmo jeito.</p>
+      <div class="ability"><h3>Habilidade: Pancada do Sertão</h3><p>Bate o facão no chão e derruba todo mundo em volta. Enquanto o golpe desce, nada interrompe.</p></div>
+      <div class="stats">
+        <div class="stat"><span>Força</span><i style="--v:98%"></i><b>98</b></div>
+        <div class="stat"><span>Defesa</span><i style="--v:70%"></i><b>70</b></div>
+        <div class="stat"><span>Agilidade</span><i style="--v:28%"></i><b>28</b></div>
+        <div class="stat"><span>Alcance</span><i style="--v:66%"></i><b>66</b></div>
+      </div>
+    </article>
+  </section>
+
+  <section id="tico" class="sec char" data-shot="tico">
+    <article class="card">
+      <p class="role">O Moleque do Vento</p>
+      <h2>Tico Redemoinho</h2>
+      <blockquote>“Se você me viu, eu já saí daí.”</blockquote>
+      <p>Menino que fez um pacto com o redemoinho de agosto. Usa um bastão de pau-ferro com fitas nas pontas e nunca está onde você olhou.</p>
+      <div class="ability"><h3>Habilidade: Redemoinho</h3><p>Gira o bastão e solta um redemoinho em volta. Três golpes seguidos e a garrafada que cura mais.</p></div>
+      <div class="stats">
+        <div class="stat"><span>Força</span><i style="--v:40%"></i><b>40</b></div>
+        <div class="stat"><span>Defesa</span><i style="--v:40%"></i><b>40</b></div>
+        <div class="stat"><span>Agilidade</span><i style="--v:98%"></i><b>98</b></div>
+        <div class="stat"><span>Alcance</span><i style="--v:60%"></i><b>60</b></div>
+      </div>
+    </article>
+  </section>
+
+  <section id="zefa" class="sec char" data-shot="zefa">
+    <article class="card">
+      <p class="role">A Benzedeira</p>
+      <h2>Dona Zefa</h2>
+      <blockquote>“Eu não brigo, meu filho. Eu benzo. Com força.”</blockquote>
+      <p>Rezadeira que já curou meia vila de quebranto. Leva um ramo de arruda, um terço comprido e uma luz verde na mão que acerta assombração de longe.</p>
+      <div class="ability"><h3>Habilidade: Reza Forte</h3><p>Marca o chão onde está o inimigo; logo depois, a reza estoura. Ela some e reaparece alguns passos à frente.</p></div>
+      <div class="stats">
+        <div class="stat"><span>Força</span><i style="--v:58%"></i><b>58</b></div>
+        <div class="stat"><span>Defesa</span><i style="--v:24%"></i><b>24</b></div>
+        <div class="stat"><span>Agilidade</span><i style="--v:76%"></i><b>76</b></div>
+        <div class="stat"><span>Alcance</span><i style="--v:99%"></i><b>99</b></div>
+      </div>
+    </article>
+  </section>
+
+  <section id="encantados" class="sec" data-shot="encantados">
+    <div class="card">
+      <p class="role">Ato I · A Mata Ferida</p>
+      <h2>Os Encantados assombrados</h2>
+      <p>Cada fase termina num Encantado tocado pela Ferrugem. Vencer não é matar: é lutar até a ferrugem cair e o Encantado virar vagalume.</p>
+      <dl class="places">
+        <div><dt>O Corpo-Seco</dt><dd>Seco demais para estar vivo, chama os espantalhos da roça.</dd></div>
+        <div><dt>A Pisadeira</dt><dd>Salta dos telhados da vila e cai em cima de quem dorme.</dd></div>
+        <div><dt>O Lobisomem</dt><dd>Corre em linha reta pelo canavial e volta pelas costas.</dd></div>
+        <div><dt>A Matinta Perera</dt><dd>Assobia orbes que perseguem e some no igarapé.</dd></div>
+        <div><dt>O Mapinguari</dt><dd>O guardião mais antigo: um olho só, a boca na barriga e o tamanho de uma casa. É ele lá no horizonte.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="jogabilidade" class="sec" data-shot="play">
+    <div class="card wide">
+      <h2>Como se joga</h2>
+      <div class="feats">
+        <div class="feat"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 32 30 10l2-4-4 2L6 30"/><path d="M10 24l6 6M5 35l4-4"/></svg><div><h3>Luta de verdade</h3><p>Cada golpe tem peso. Defenda na hora certa, quebre a postura do inimigo e role quando o losango vermelho aparecer.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 34c-7 0-11-5-11-10 0-7 7-9 7-17 4 3 5 7 4 10 3-1 4-4 4-6 5 4 7 8 7 13 0 5-4 10-11 10z"/></svg><div><h3>Fogueiras de São João</h3><p>Acenda as fogueiras do caminho para abrir a passagem até o Encantado. Elas curam e viram ponto de retorno.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="20" cy="20" r="12"/><path d="M14 20l4 4 8-9"/></svg><div><h3>Libertar, não matar</h3><p>Os chefes são Encantados doentes. Ao vencer, a ferrugem cai e eles viram vagalumes que ficam iluminando a mata.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="12" width="28" height="16" rx="8"/><path d="M13 17v6M10 20h6M26 18h.01M29 21h.01"/></svg><div><h3>Teclado, controle ou celular</h3><p>Funciona com controle de Xbox, com teclado e mouse e no toque do celular. Tem modo assistido para quem está começando.</p></div></div>
+      </div>
+      <div class="play-cta"><a class="btn" href="/jogar"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 1l11 6-11 6z"/></svg>Jogar o Ato I no navegador</a><span class="hint">Escolha seu Guardião e atravesse cinco fases: da Roça Abandonada ao Coração da Mata.</span></div>
+    </div>
+  </section>
+
+  <section id="lista" class="sec center" data-shot="wish">
+    <div class="card narrow">
+      <h2>Entre na roda</h2>
+      <p>Entre na lista para saber quando chegarem os próximos atos: O Sertão que Floresce, O Rio de Prata e O Engenho de Ferro.</p>
+      <form id="wish" novalidate>
+        <div class="row">
+          <div><label for="email">Seu e-mail</label><input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required></div>
+          <div><label for="plat">Plataforma</label><select id="plat" name="plat"><option>PC</option><option>PlayStation 5</option><option>Xbox Series X|S</option></select></div>
+        </div>
+        <button class="btn" type="submit">Entrar na roda</button>
+      </form>
+      <p class="consent">Usamos seu e-mail só para novidades de Mata Funda. Para sair da lista, é só responder a qualquer mensagem.</p>
+      <p class="msg" id="wish-msg" role="status"></p>
+    </div>
+  </section>
+
+  <section id="estudio" class="sec" data-shot="sky">
+    <div class="card wide">
+      <h2>Gralha Cinza</h2>
+      <p>Somos um estúdio independente brasileiro. Depois da fantasia sombria de Ostraven, Mata Funda é a nossa volta para casa: as histórias que a gente ouviu na varanda, contadas do nosso jeito.</p>
+      <div class="projects">
+        <article class="proj">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="ga" cx=".7" cy=".35" r=".55"><stop offset="0" stop-color="#d4444b"/><stop offset=".3" stop-color="#3a0c10"/><stop offset="1" stop-color="#050404"/></radialGradient></defs><rect width="320" height="180" fill="url(#ga)"/><circle cx="224" cy="62" r="22" fill="#f2e6d0" fill-opacity=".85"/><path d="M216 44l10 16-8 10 9 14" stroke="#3a0c10" stroke-width="3" fill="none"/><path d="M0 150l60-40 40 24 50-50 60 46 40-20 70 40v30H0z" fill="#0a0706"/></svg></div>
+          <div class="txt"><h3>Ostraven</h3><p>Fantasia sombria · demonstração com vinte fases</p></div>
+        </article>
+        <article class="proj">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="gb" cx=".68" cy=".38" r=".5"><stop offset="0" stop-color="#3f8f98"/><stop offset=".25" stop-color="#123a40"/><stop offset="1" stop-color="#030809"/></radialGradient></defs><rect width="320" height="180" fill="url(#gb)"/><g fill="none" stroke="#6fb7bf" stroke-opacity=".35"><path d="M0 120q40-14 80 0t80 0 80 0 80 0"/><path d="M0 138q40-14 80 0t80 0 80 0 80 0" stroke-opacity=".2"/></g><circle cx="218" cy="68" r="5" fill="#bff6ff"/></svg></div>
+          <div class="txt"><h3>Projeto Maré</h3><p>Terror subaquático em primeira pessoa · pré-produção</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <a class="brand" href="#inicio"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M5 27c0-11 9-19 19-17.5L38 14l-12.5 3.4C23.6 24 17 30.6 5 27z"/><path fill="currentColor" d="M5 27l-3 7 9.5-5.2z"/><circle cx="21.5" cy="14.5" r="1.9" fill="#f2b630"/></svg>Gralha Cinza</a>
+    <nav aria-label="Rodapé"><a href="#mundo">O mundo</a><a href="#personagens">Guardiões</a><a href="#encantados">Encantados</a><a href="#lista">Lista de desejos</a><a href="#estudio">Estúdio</a></nav>
+    <p class="note">Protótipo: nomes, personagens, datas, plataformas e projetos desta página são conteúdo provisório criado para o site. As lendas do folclore brasileiro são de domínio popular; personagens, visual e história de Mata Funda são criação própria. Cena, personagens e som ambiente são gerados em tempo real no navegador.</p>
+  </div>
+</footer>
+
+<script>
+  // Plano B sem 3D: se o WebGL não existir ou o motor não carregar, o site continua legível.
+  window.__ostFail = () => {
+    if (window.__ostOK) return;
+    document.body.classList.add('no3d'); document.body.classList.remove('intro'); document.body.classList.add('titled');
+    const l = document.getElementById('loader'); if (l) l.remove();
+    const g = document.getElementById('gate'); if (g) g.hidden = true;
+    document.querySelectorAll('.card').forEach(c => c.classList.add('in'));
+  };
+  setTimeout(() => { if (!window.__ostOK) window.__ostFail(); }, 30000);
+  try { const c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) window.__ostFail(); } catch (e) { window.__ostFail(); }
+</script>
+<script type="module" src="/src/site/ui.js"></script>
+<script type="module" src="/src/site/main.js"></script>
+</body>
+</html>

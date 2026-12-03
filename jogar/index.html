@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Mata Funda — Jogue no navegador</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b0c0a">
+<meta property="og:title" content="Mata Funda — Jogue no navegador">
+<meta property="og:description" content="Folclore brasileiro em ação 3D: quatro Guardiões, cinco Encantados para libertar, da Roça Abandonada ao Coração da Mata.">
+<meta name="description" content="Jogue Mata Funda no navegador: cinco fases do Ato I, cinco Encantados assombrados, quatro Guardiões e modo assistido para quem está começando.">
+<meta property="og:image" content="%VITE_SITE_URL%og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;700&family=Rye&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/estilos/jogo.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<div id="loader" role="status" aria-live="polite">
+  <p class="got">Mata Funda</p>
+  <span class="ld-track"><span id="ld-bar"></span></span>
+  <p id="ld-step">Carregando o motor 3D…</p>
+</div>
+
+<div id="hud" aria-live="polite">
+  <div class="bars">
+    <div class="hero-tag" id="hero-tag"></div>
+    <div class="bar" aria-label="Vida"><i class="lag" id="hp-lag"></i><i id="hp"></i></div>
+    <div class="bar st" aria-label="Fôlego"><i id="st"></i></div>
+    <div class="flasks"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="currentColor" d="M6 1h4v4l4 5v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7l4-5z"/></svg><span id="fl">3</span></div>
+  </div>
+  <div id="ebars" aria-hidden="true"></div>
+  <div id="obj"></div>
+  <div id="prompt"></div>
+  <div id="talk"></div>
+  <div id="banner"><span class="t"></span><span class="s"></span></div>
+  <div id="boss"><div class="name"></div><div class="bar"><i class="lag" id="bhp-lag"></i><i id="bhp"></i></div></div>
+  <div id="lock"></div>
+  <button class="menu-btn" id="pause-btn" type="button">Pausa</button>
+  <aside id="ajuda" aria-label="Controles">
+    <b>Controles</b> <span class="kb"><span class="k">H</span> esconde</span><span class="gp-i"><span class="xb">View</span> esconde</span>
+    <ul class="kb">
+      <li><span class="k">W A S D</span> andar · <span class="k">Shift</span> correr</li>
+      <li><span class="k">Clique</span> atacar · <span class="k">F</span> golpe forte</li>
+      <li><span class="k">Botão direito</span> defender</li>
+      <li><span class="k">Espaço</span> esquivar (rolar)</li>
+      <li><span class="k">R</span> garrafada (cura) · <span class="k">E</span> acender / usar</li>
+      <li><span class="k">Q</span> mirar no inimigo · <span class="k">Esc</span> pausa</li>
+    </ul>
+    <ul class="gp">
+      <li><span class="xb">L</span> andar · <span class="xb">L3</span> correr (ou empurre até o fim)</li>
+      <li><span class="xb">RB</span> atacar · <span class="xb">RT</span> golpe forte</li>
+      <li><span class="xb">LB</span> defender</li>
+      <li><span class="xb b">B</span> esquivar (rolar)</li>
+      <li><span class="xb x">X</span> curar · <span class="xb a">A</span> acender / usar</li>
+      <li><span class="xb">R3</span> mirar · <span class="xb">Menu</span> pausa</li>
+    </ul>
+    <p>Losango vermelho sobre a cabeça = golpe vindo. Role na hora.</p>
+  </aside>
+</div>
+
+<div id="touch" aria-hidden="true">
+  <div id="stick"><div id="knob"></div></div>
+  <button class="tb big" id="t-atk" type="button">Atacar</button>
+  <button class="tb" id="t-hvy" type="button">Golpe forte</button>
+  <button class="tb" id="t-dge" type="button">Esquivar</button>
+  <button class="tb" id="t-blk" type="button">Defender</button>
+  <button class="tb" id="t-heal" type="button">Curar</button>
+  <button class="tb" id="t-use" type="button">Acender</button>
+  <button class="tb" id="t-lock" type="button">Mirar</button>
+</div>
+
+<section class="screen sel" id="start" hidden>
+  <div class="sel-panel">
+    <p class="kicker"><span id="st-fase">Fase 1</span> · <span id="st-nome">A Roça Abandonada</span></p>
+    <h1 class="sel-h">Escolha o Guardião</h1>
+    <div id="herois" class="herois" aria-label="Guardiões"></div>
+    <article id="ficha" class="ficha" aria-live="polite">
+      <div class="f-top"><div><h2 id="f-nome"></h2><p class="f-tit" id="f-tit"></p></div><span class="chip" id="f-dif"></span></div>
+      <p class="f-frase" id="f-frase"></p>
+      <dl class="f-attr" id="f-attr"></dl>
+      <p class="f-meta"><b>Arma</b> <span id="f-arma"></span><br><b>Estilo</b> <span id="f-estilo"></span></p>
+      <ul class="f-golpes" id="f-golpes"></ul>
+    </article>
+    <div class="row left"><button class="btn" id="go" type="button">Começar</button><a class="btn ghost" href="/">Voltar ao site</a></div>
+    <h3 class="sec">Fase</h3>
+    <p id="st-desc" class="small desc"></p>
+    <div id="fases" class="fases"></div>
+    <button class="assist-btn" type="button" aria-pressed="false">Modo assistido: <b>desligado</b><span>Metade do dano, golpes inimigos mais lentos, esquiva mais generosa, 2 garrafadas a mais e mira automática no chefe.</span></button>
+    <label class="brilho">Brilho <input type="range" class="brilho-in" min="0.7" max="1.8" step="0.05" value="1" aria-label="Brilho"><output class="brilho-val">100%</output></label>
+    <p class="small tip" id="st-dica"></p>
+    <p class="small gp nav-gp"><span class="xb a">A</span> começar · <span class="xb">LB</span><span class="xb">RB</span> trocar o Guardião · <span class="xb">▲</span><span class="xb">▼</span> escolher a fase · <span class="xb y">Y</span> modo assistido · <span class="xb">LT</span><span class="xb">RT</span> brilho</p>
+    <div class="keys kb" id="keys-desk">
+      <div><b>W A S D</b> andar</div><div><b>Shift</b> correr</div>
+      <div><b>Mouse</b> girar a câmera</div><div><b>Clique</b> atacar</div>
+      <div><b>Botão direito</b> defender</div><div><b>F</b> golpe forte</div>
+      <div><b>Espaço</b> esquivar</div><div><b>R</b> garrafada (cura)</div>
+      <div><b>E</b> acender fogueira</div><div><b>Q</b> mirar no inimigo</div>
+      <div><b>H</b> mostrar/esconder teclas</div><div><b>← →</b> trocar de Guardião aqui</div>
+    </div>
+    <p class="small" id="keys-pad">Controle: analógicos movem e giram a câmera · RB atacar · RT golpe forte · LB defender · B esquivar · A interagir · X curar · R3 mirar · Select mostra as teclas.</p>
+    <p class="small">Use fones de ouvido.</p>
+  </div>
+</section>
+
+<section class="screen" id="pause" hidden>
+  <div class="card">
+    <h1>Pausa</h1>
+    <div class="row" style="margin-top:20px">
+      <button class="btn" id="resume" type="button">Continuar</button>
+      <button class="btn ghost" id="snd" type="button">Som: ligado</button>
+      <button class="btn ghost" id="help-btn" type="button">Mostrar/esconder teclas</button>
+      <button class="btn ghost" id="restart" type="button">Recomeçar a fase</button>
+    </div>
+    <button class="assist-btn" type="button" aria-pressed="false">Modo assistido: <b>desligado</b><span>Vale na hora, sem recomeçar a fase.</span></button>
+    <label class="brilho">Brilho <input type="range" class="brilho-in" min="0.7" max="1.8" step="0.05" value="1" aria-label="Brilho"><output class="brilho-val">100%</output></label>
+    <p class="small gp nav-gp" style="text-align:center"><span class="xb a">A</span> ou <span class="xb">Menu</span> continuar · <span class="xb">LB</span><span class="xb">RB</span> brilho · <span class="xb y">Y</span> modo assistido · <span class="xb">View</span> teclas</p>
+    <p class="small" style="margin-top:18px">Ir para outra fase</p>
+    <div class="row" id="p-fases"></div>
+    <div class="row" style="margin-top:14px"><a class="btn ghost" href="/">Voltar ao site</a></div>
+  </div>
+</section>
+
+<section class="screen" id="end" hidden>
+  <div class="card">
+    <h1 id="e-h1">A roça respira</h1>
+    <h2 id="e-h2">Fase 1 concluída</h2>
+    <div class="stats"><div><b id="e-time">0:00</b><span>tempo</span></div><div><b id="e-deaths">0</b><span>quedas</span></div><div><b id="e-kills">0</b><span>assombrados vencidos</span></div></div>
+    <p id="e-rank" class="small"></p>
+    <p id="e-msg"></p>
+    <p class="small gp nav-gp" style="text-align:center"><span class="xb a">A</span> continuar · <span class="xb y">Y</span> jogar de novo</p>
+    <div class="row"><button class="btn" id="next" type="button">Próxima fase</button><a class="btn ghost" id="wish-end" href="/#lista">Entrar na lista de desejos</a><button class="btn ghost" id="again" type="button">Jogar de novo</button><a class="btn ghost" href="/">Voltar ao site</a></div>
+  </div>
+</section>
+
+<script>
+{
+  window.__ostFail = () => { const l = document.getElementById('loader'); if (l && !window.__ostOK) l.querySelector('#ld-step').textContent = 'Seu navegador não conseguiu abrir o 3D. Tente no Chrome, Edge ou Firefox atualizados.'; };
+  setTimeout(() => { if (!window.__ostOK) window.__ostFail(); }, 40000);
+  try { const c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) window.__ostFail(); } catch (e) { window.__ostFail(); }
+  if (matchMedia('(pointer: coarse)').matches) { document.documentElement.classList.add('touch'); document.getElementById('keys-desk').style.display = 'none'; document.documentElement.classList.add('no-help'); document.getElementById('keys-pad').textContent = 'No celular: arraste à esquerda para andar e à direita para girar a câmera. Use os botões para lutar. Também funciona com controle.'; }
+}
+</script>
+<script type="module" src="/src/jogo/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+# Mata Funda — site + API + Postgres próprio (isolado de qualquer outro Postgres da VPS).
+# Subir:      docker compose up -d --build
+# Ver status: docker compose ps   |   logs: docker compose logs -f api
+name: mata-funda
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: matafunda
+      POSTGRES_USER: matafunda
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?crie o arquivo .env com POSTGRES_PASSWORD (veja .env.example)}
+    volumes:
+      - matafunda_pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matafunda -d matafunda"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [interno]
+    # sem "ports": o banco NÃO fica exposto na internet nem conflita com outro Postgres
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: matafunda
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: matafunda
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [interno]
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8081}:80"
+    depends_on:
+      - api
+    networks: [interno]
+
+volumes:
+  matafunda_pgdata:
+
+networks:
+  interno:

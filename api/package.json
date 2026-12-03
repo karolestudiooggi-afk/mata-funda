@@ -1,0 +1,9 @@
+{
+  "name": "mata-funda-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API da lista de desejos e das fases de Mata Funda",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "pg": "^8.13.1" }
+}
