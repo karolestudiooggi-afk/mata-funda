@@ -2,13 +2,13 @@
 import { G, $ } from './estado.js';
 
 export const IN = { mx: 0, mz: 0, run: false, blk: false, block: false, tx: 0, tz: 0, tblock: false, pmx: 0, pmz: 0, pblock: false };
-const buf = { atk: -9, hvy: -9, dge: -9, heal: -9, use: -9, lock: -9 };
+const buf = { atk: -9, hvy: -9, dge: -9, heal: -9, use: -9, lock: -9, esp: -9 };
 export const press = k => { buf[k] = G.now; };
 export const take = k => { if (G.now - buf[k] < .3) { buf[k] = -9; return true; } return false; };
-export const hooks = { pause: () => { }, resume: () => { }, help: () => { }, menu: () => { } };
+export const hooks = { pause: () => { }, resume: () => { }, help: () => { }, menu: () => { }, modal: () => false };
 
 const keys = new Set();
-const KEYMAP = { Space: 'dge', KeyF: 'hvy', KeyK: 'hvy', KeyJ: 'atk', KeyR: 'heal', KeyE: 'use', KeyQ: 'lock', Tab: 'lock' };
+const KEYMAP = { Space: 'dge', KeyF: 'hvy', KeyK: 'hvy', KeyJ: 'atk', KeyR: 'heal', KeyE: 'use', KeyQ: 'lock', Tab: 'lock', KeyC: 'esp', KeyG: 'esp' };
 const pitch = v => Math.min(.95, Math.max(-.15, v));
 let locked = false, noLock = false, wasLocked = false, canvas = null;
 
@@ -22,10 +22,11 @@ export function initInput(cv) {
   G.isTouch = document.documentElement.classList.contains('touch');
   addEventListener('keydown', e => {
     if (e.code === 'KeyH' && !e.repeat && (G.game === 'play' || G.game === 'pause')) hooks.help();
-    if (G.game !== 'play') { if (e.code === 'Escape' && G.game === 'pause') hooks.resume(); return; }
+    if (G.game !== 'play') { if (hooks.modal(e)) return; if (e.code === 'Escape' && G.game === 'pause') hooks.resume(); return; }
     if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code); if (!e.repeat && KEYMAP[e.code]) press(KEYMAP[e.code]);
     if (e.code === 'Escape' || e.code === 'KeyP') hooks.pause();
+    if (e.code === 'KeyM' && !e.repeat && hooks.caderno) hooks.caderno();
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
@@ -59,7 +60,7 @@ export function initInput(cv) {
   });
   const endTouch = e => { if (e.pointerId === TS.stick) { TS.stick = null; IN.tx = IN.tz = 0; knob.style.transform = ''; } if (e.pointerId === TS.cam) TS.cam = null; };
   addEventListener('pointerup', endTouch); addEventListener('pointercancel', endTouch);
-  [['#t-atk', 'atk'], ['#t-hvy', 'hvy'], ['#t-dge', 'dge'], ['#t-heal', 'heal'], ['#t-use', 'use'], ['#t-lock', 'lock']].forEach(([id, k]) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); press(k); }));
+  [['#t-atk', 'atk'], ['#t-hvy', 'hvy'], ['#t-dge', 'dge'], ['#t-heal', 'heal'], ['#t-use', 'use'], ['#t-lock', 'lock'], ['#t-esp', 'esp']].forEach(([id, k]) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); press(k); }));
   const tb = $('#t-blk');
   tb.addEventListener('pointerdown', e => { e.preventDefault(); IN.tblock = true; tb.classList.add('down'); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tb.addEventListener(ev, () => { IN.tblock = false; tb.classList.remove('down'); }));
@@ -92,7 +93,7 @@ export function readPad(dt = .016) {
     IN.pmx = ax[0] || 0; IN.pmz = -(ax[1] || 0);
     const k = dt * 60; G.cam.yaw -= (ax[2] || 0) * .045 * k; G.cam.pitch = Math.min(.95, Math.max(-.15, G.cam.pitch + (ax[3] || 0) * .03 * k));
     if (down(5)) press('atk'); if (down(7)) press('hvy'); if (down(1)) press('dge'); if (down(2)) press('heal');
-    if (down(0)) press('use'); if (down(3)) press('use'); if (down(11)) press('lock');
+    if (down(0)) press('use'); if (down(3)) press('esp'); if (down(11)) press('lock');
     if (down(10)) padSprint = !padSprint;                // L3 liga/desliga a corrida
     if (Math.hypot(IN.pmx, IN.pmz) < .2) padSprint = false;
     IN.padRun = padSprint;

@@ -7,6 +7,7 @@ import { ATOS, FASES } from './fases/lista.js';
 import { HEROIS, ORDEM } from './herois.js';
 import { trocarHeroi } from './jogadora.js';
 import { refazerNPCs } from './fases/comum.js';
+import { abrirCaderno, atualizarContador, fecharCaderno, fecharFicha, fichaAbertaAgora } from './plantas.js';
 
 export const fmt = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const bestKey = id => `f${id}-best`;
@@ -111,6 +112,18 @@ export function setupScreens(info) {
   document.querySelectorAll('.brilho-in').forEach(i => i.addEventListener('input', () => setBrilho(+i.value)));
   setBrilho(pref.get('brilho', 1));
   $('#go').addEventListener('click', startGame);
+  // caderno de plantas (na escolha, na pausa e com M durante o jogo)
+  document.querySelectorAll('.cad-btn').forEach(b => b.addEventListener('click', abrirCaderno));
+  $('#cad-fechar').addEventListener('click', fecharCaderno);
+  $('#planta .px-btn').addEventListener('click', fecharFicha);
+  $('#planta').addEventListener('click', e => { if (e.target.id === 'planta') fecharFicha(); });
+  atualizarContador();
+  hooks.caderno = () => { pause(); abrirCaderno(); $('#cad-fechar').focus(); };
+  hooks.modal = e => {
+    if (fichaAbertaAgora()) { if (['KeyE', 'Enter', 'NumpadEnter', 'Escape', 'Space'].includes(e.code) && !e.repeat) { e.preventDefault(); fecharFicha(); } return true; }
+    if (!$('#caderno').hidden) { if (e.code === 'Escape' || e.code === 'KeyM') { e.preventDefault(); fecharCaderno(); } return true; }
+    return false;
+  };
   $('#resume').addEventListener('click', resume);
   $('#pause-btn').addEventListener('click', pause);
   $('#snd').addEventListener('click', () => { setSound(!soundOn); $('#snd').textContent = 'Som: ' + (soundOn ? 'ligado' : 'desligado'); });
@@ -121,6 +134,8 @@ export function setupScreens(info) {
   hooks.pause = pause; hooks.resume = resume; hooks.help = () => setHelp(!$('#ajuda').classList.contains('on'));
   // controle nas telas: A/Menu confirma, LB/RB ou direcional troca o portador, Y modo assistido, B volta
   hooks.menu = a => {
+    if (fichaAbertaAgora()) { if (a === 'ok' || a === 'back' || a === 'start') fecharFicha(); return; }
+    if (!$('#caderno').hidden) { if (a === 'ok' || a === 'back' || a === 'start') fecharCaderno(); return; }
     if (G.game === 'menu' && !$('#start').hidden) {
       if (a === 'ok' || a === 'start') { if (G.faseEscolhida() !== info.id) irPara(G.faseEscolhida()); else startGame(); }
       else if (a === 'up' || a === 'down') G.escolherFase(a === 'down' ? 1 : -1);

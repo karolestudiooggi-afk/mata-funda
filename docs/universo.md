@@ -12,12 +12,12 @@ Quatro pessoas fizeram um pacto com a Mata para devolver a memória aos Encantad
 
 ## Os Guardiões (jogáveis)
 
-| Guardião | Quem é | Arma | Estilo |
+| Guardião | Quem é | Arma | Estilo e especial |
 |---|---|---|---|
-| **Jaci Tauá**, a Filha do Rio | Ribeirinha que cresceu numa canoa. Conversa com o rio como quem conversa com a avó. | Remo-lança de pau-d'arco | Equilibrada: cortes largos e golpe forte que empurra. Boa para começar. |
-| **Bento Aroeira**, o Vaqueiro | Vaqueiro do sertão, de gibão e chapéu de couro. Fala pouco e nunca recua. | Facão de lavoura, enorme | Pesado: golpes lentos que quebram defesas, e o gibão aguenta pancada sem parar o golpe. |
-| **Tico Redemoinho**, o Moleque do Vento | Menino que fez um pacto com o redemoinho de agosto. Nunca está onde você olhou. | Bastão de pau-ferro | Rápido: três golpes seguidos e um giro que solta um redemoinho em volta. |
-| **Dona Zefa**, a Benzedeira | Rezadeira que já curou meia vila. Diz que não briga — só benze com força. | Ramo de arruda e terço | À distância: lança bênçãos que acertam de longe e marca os inimigos para explodir. |
+| **Jaci Tauá**, a Filha do Rio | Ribeirinha que cresceu numa canoa. Conversa com o rio como quem conversa com a avó. | Remo-lança de pau-d'arco | Defesa e empurrão. **Correnteza**: defender no instante do golpe apara e desequilibra. Especial **Pororoca**: uma onda que corre para a frente e derruba todo mundo. |
+| **Bento Aroeira**, o Vaqueiro | Vaqueiro do sertão, de gibão e chapéu de couro. Fala pouco e nunca recua. | Facão de lavoura, enorme | Pesado e de perto: quebra defesas e não para o golpe; cada assombrado vencido devolve vida. Especial **Laçada**: o laço puxa o inimigo até o facão. |
+| **Tico Redemoinho**, o Moleque do Vento | Menino que fez um pacto com o redemoinho de agosto. Nunca está onde você olhou. | Bastão de pau-ferro | Rápido e escorregadio: três golpes, o **Rabo de Arraia** em volta e a cambalhota dupla. Especial **Redemoinho de Agosto**: vira redemoinho por três segundos. |
+| **Dona Zefa**, a Benzedeira | Rezadeira que já curou meia vila. Diz que não briga — só benze com força. | Ramo de arruda e terço | À distância: bênçãos que perseguem e a Reza Forte que explode no chão. Especial **Defumação**: fumaça de arruda que cura e deixa os assombrados lentos. |
 
 ## Os Assombrados (inimigos comuns)
 
@@ -37,6 +37,20 @@ Quatro pessoas fizeram um pacto com a Mata para devolver a memória aos Encantad
 | 3 | **O Canavial da Lua Cheia** — cana alta, engenho velho, lua enorme | **O Lobisomem** | Investidas rápidas, combos de garra, uiva e chama vultos |
 | 4 | **O Igarapé** — trilha entre água escura, vitórias-régias e palafitas | **A Matinta Perera** | Assobia orbes que perseguem, teleporta, faz chover penas de fogo |
 | 5 | **O Coração da Mata** — árvores gigantes, cipós, luz verde | **O Mapinguari** | Gigante de um olho só: pancadas no chão, anel de choque, salto que treme a mata |
+
+### As missões do Ato I
+
+Cada lugar é um mapa aberto, com gente pedindo ajuda antes do Encantado:
+
+1. **Roça** — Seu Tonho perdeu os cinco cabritos quando os espantalhos acordaram. Chame cada um e leve ao curral.
+2. **Vila** — Mestre Dedé precisa do trio de forró (sanfona, zabumba e triângulo) espalhado pela Ferrugem. Com a música de volta, a Pisadeira desce furiosa.
+3. **Canavial** — Seu Damião pede ajuda para segurar o engenho, o último que ainda mói cana, contra três ondas de assombrados.
+4. **Igarapé** — Dona Socorro, a rezadeira, precisa de chambá, cumaru e alecrim-pimenta para o lambedor que cura a tosse da beira do rio.
+5. **Coração da Mata** — Zezinho, filho de Dona Cotinha, se perdeu atrás de um vagalume. É ele quem conta que o Mapinguari estava chorando.
+
+### O caderno de plantas
+
+Os Guardiões anotam as plantas que encontram: dezesseis espécies nativas ou de quintal do Nordeste, cada uma com uma ficha em pixel art no estilo de herbário (nome popular e científico, família, parte usada, uso popular, cuidado e curiosidade). As fichas contam o uso tradicional sem virar receita: o jogo sempre lembra que nenhuma planta se usa sem orientação profissional.
 
 Atos seguintes (planejados): **Ato II — O Sertão que Floresce**, **Ato III — O Rio de Prata** e **Ato IV — O Engenho de Ferro**, onde fica a moenda que espalha a Ferrugem.
 

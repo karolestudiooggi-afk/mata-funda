@@ -8,31 +8,39 @@ Este projeto nasceu do motor do Ostraven (mesmo estúdio): renderização, esque
 
 ## O Ato I — A Mata Ferida
 
-| Fase | Lugar | Inimigos | Encantado (chefe) |
-|---|---|---|---|
-| 1 · A Roça Abandonada | milharal seco, casas de taipa, pôr do sol; acender 3 fogueiras para abrir a porteira | Espantalhos Assombrados (alguns saem da terra), Capangas de Ferro, Queimador, Feitor de Ferro | **O Corpo-Seco** — varrida dos braços secos, pancada no chão; na metade da vida chama espantalhos |
-| 2 · A Vila de Taipa | ruas de barro com bandeirinhas de festa, à noite | Vultos, Capangas, Queimadores, Feitor | **A Pisadeira** — salta dos telhados e cai onde você está (círculo no chão avisa), some e volta pelas costas |
-| 3 · O Canavial da Lua Cheia | trilha entre a cana alta, roda d'água do engenho velho, lua enorme | Vaqueiros Assombrados (ferrão de longe), Vultos, Queimador | **O Lobisomem** — garras em sequência, investidas em linha reta, some no canavial |
-| 4 · O Igarapé | passarela de tábuas sobre a água escura, palafitas, vitórias-régias | Vultos, Queimadores, Vaqueiro, Capanga | **A Matinta Perera** — orbes que perseguem, teleporte, chuva de penas de fogo |
-| 5 · O Coração da Mata | floresta antiga com árvores gigantes e cipós | todos, com o Feitor no fim | **O Mapinguari** — gigante de um olho só: pancada no chão, anel de choque, salto, chuva de fogo |
+Cada fase é um **mapa aberto** (uns 120 m de ponta a ponta) com estradas de terra, um mapa no canto da tela, um feixe de luz que aponta o objetivo e uma **missão diferente** antes do Encantado:
 
-Ao vencer, o Encantado não morre: a ferrugem cai e ele vira vagalumes que ficam na arena.
+| Fase | Mapa | Missão | Encantado (chefe) |
+|---|---|---|---|
+| 1 · A Roça Abandonada | casa do seu Tonho, curral, açude, casa de farinha, lajedo, cruzeiro | achar os **cinco cabritos** fugidos, chamar cada um e levar todos ao curral | **O Corpo-Seco**, debaixo do pé de juazeiro |
+| 2 · A Vila de Taipa | rua com casas, praça com coreto, capela, lagoa, feira | achar a **sanfona, a zabumba e o triângulo** (cada um com emboscada) e levar ao coreto: o forró volta a tocar | **A Pisadeira**, no terreiro atrás da capela |
+| 3 · O Canavial da Lua Cheia | engenho com moenda e roda d'água no meio de quatro canaviais | **defender o engenho** de três ondas de assombrados | **O Lobisomem**, no terreiro velho |
+| 4 · O Igarapé | lagoa grande, palafitas, sumaúma, casa da rezadeira | **colher chambá, cumaru e alecrim-pimenta** para o lambedor de Dona Socorro | **A Matinta Perera**, do outro lado da água |
+| 5 · O Coração da Mata | mata fechada com sumaúmas, lagoa e lajedo | **achar Zezinho**, o menino perdido, e levá-lo de volta para a mãe sem deixá-lo para trás | **O Mapinguari**, no coração da mata |
+
+Cada etapa vencida vira ponto de retorno (e devolve as garrafadas). Ao vencer, o Encantado não morre: a ferrugem cai e ele vira vagalumes.
+
+### Caderno de plantas
+
+Pelo caminho há **16 plantas nativas ou de quintal do Nordeste** marcadas por um brilho dourado no chão (juazeiro, mandacaru, aroeira, mastruz, erva-cidreira, cajueiro, quebra-pedra, umbuzeiro, mulungu, chambá, cumaru, alecrim-pimenta, carnaúba, jatobá, pau-d'arco-roxo e catingueira). Ao examinar uma, abre uma **ficha em pixel art** no estilo de herbário/farmacopeia: nome popular, nome científico, família, parte usada, uso popular, cuidado e uma curiosidade. As fichas ficam guardadas no **Caderno de plantas** (botão na escolha e na pausa, ou tecla **M**). As fichas trazem o uso tradicional e deixam claro que nenhuma planta deve ser usada sem orientação profissional.
 
 ### Os Guardiões
 
-| Guardião | Arma | Estilo |
-|---|---|---|
-| **Jaci Tauá**, a Filha do Rio | remo-lança de pau-d'arco | equilibrada, defesa barata — boa para começar |
-| **Bento Aroeira**, o Vaqueiro | facão de lavoura | pesado: quebra escudos, a Pancada do Sertão derruba quem está perto e não é interrompida |
-| **Tico Redemoinho**, o Moleque do Vento | bastão de pau-ferro | rápido: três golpes seguidos, Redemoinho em volta, garrafada que cura mais |
-| **Dona Zefa**, a Benzedeira | ramo de arruda e terço | à distância: bênçãos que perseguem, Reza Forte que estoura no chão, some e reaparece à frente |
+Cada um tem uma **habilidade especial** (tecla **C**, **Y** no controle) que muda o jeito de lutar:
+
+| Guardião | Arma | Especial | Jeito próprio |
+|---|---|---|---|
+| **Jaci Tauá**, a Filha do Rio | remo-lança de pau-d'arco | **Pororoca**: uma onda corre para a frente, empurra e derruba todo mundo | **Correnteza**: defender no instante do golpe apara, devolve e desequilibra quem atacou |
+| **Bento Aroeira**, o Vaqueiro | facão de lavoura | **Laçada**: o laço traz assombrados arrastados até o facão; Encantado fica atordoado | muita vida, golpes que quebram escudo, Pancada do Sertão que não se interrompe; cada assombrado vencido devolve um pouco de vida |
+| **Tico Redemoinho**, o Moleque do Vento | bastão de pau-ferro | **Redemoinho de Agosto**: vira redemoinho por 3 s, corre mais, nada o acerta e quem encosta apanha | três golpes seguidos, **Rabo de Arraia** em volta, **cambalhota dupla** (esquivar de novo no meio do rolamento) |
+| **Dona Zefa**, a Benzedeira | ramo de arruda e terço | **Defumação**: a fumaça de arruda cura Dona Zefa e deixa lentos os assombrados que entram nela | ataca de longe com bênçãos que perseguem e a Reza Forte; some e reaparece à frente |
 
 ### Controles
-Teclado e mouse: **WASD** andar · **Shift** correr · **clique** atacar · **F** golpe forte · **botão direito** defender · **Espaço** esquivar · **R** garrafada (cura) · **E** acender / usar · **Q** mirar · **Esc** pausa · **H** mostra/esconde as teclas.
+Teclado e mouse: **WASD** andar · **Shift** correr · **clique** atacar · **F** golpe forte · **botão direito** defender · **Espaço** esquivar · **R** garrafada (cura) · **C** especial · **E** falar / pegar / colher · **Q** mirar · **M** caderno de plantas · **Esc** pausa · **H** mostra/esconde as teclas.
 
-Controle (Xbox ou compatível): **RB** atacar · **RT** golpe forte · **LB/LT** defender · **B** esquivar · **X** curar · **A** usar · **R3** mirar · **L3** correr · **Menu** pausa. Na escolha: **LB/RB** trocam o Guardião, **▲/▼** escolhem a fase, **A** começa, **Y** liga o modo assistido, **LT/RT** brilho.
+Controle (Xbox ou compatível): **RB** atacar · **RT** golpe forte · **LB/LT** defender · **B** esquivar · **X** curar · **Y** especial · **A** usar · **R3** mirar · **L3** correr · **Menu** pausa. Na escolha: **LB/RB** trocam o Guardião, **▲/▼** escolhem a fase, **A** começa, **Y** liga o modo assistido, **LT/RT** brilho.
 
-Celular: arraste à esquerda para andar e à direita para girar a câmera; botões na tela.
+Celular: arraste à esquerda para andar e à direita para girar a câmera; botões na tela (inclui **Especial**).
 
 ## Estrutura
 
@@ -46,16 +54,21 @@ src/
   motor/                   ← 3D compartilhado pelo site e pelo jogo
     util.js                  texturas procedurais, geometria e materiais (inclui chita, palha, barro, telha, gibão, peles)
     mundo.js                 céu, lua/sol, fogueiras, névoa, partículas, colisões
-    cenarios/gerador.js      monta o mapa de uma fase a partir da receita (campo, trilha ou salão)
+    cenarios/aberto.js       mapa aberto: relevo, estradas, curral, vila, capela, coreto, engenho, açude,
+                             palafitas, canaviais, lajedo, cruzeiro, arena e o desenho do minimapa
+    cenarios/gerador.js      mapas lineares (campo, trilha ou salão), usados pelo motor antigo
     cenarios/brasil.js       mata, palmeiras, mandacaru, milharal, canavial, casas de taipa, palafitas,
                              cercas, bandeirinhas, vitórias-régias, árvores gigantes e vagalumes
     render.js                renderizador e pós-processamento
   site/main.js · site/ui.js  a roda dos Guardiões, câmera da rolagem, som da noite, lista de desejos
   jogo/
     vestes.js                corpo humano, roupas, cabelos e chapéus + Guardiões, Assombrados e Encantados
-    herois.js                fichas e golpes dos 4 Guardiões
+    herois.js                fichas e golpes dos 4 Guardiões · especiais.js as habilidades especiais
     inimigos.js · chefes.js  Assombrados e Encantados (chefes por receita de modelo + golpes)
-    fases/ato1.js            as 5 receitas do Ato I · fases/fabrica.js transforma receita em fase
+    fases/ato1.js            as 5 receitas do Ato I (mapa, moradores, plantas e missão)
+    fases/aberta.js          motor de missões: falar, resgatar, buscar, entregar, ondas, colher, encontrar, escoltar, chefe
+    plantas.js               as 16 plantas, a pixel art 32×32, a ficha e o caderno
+    objetos.js               cabritos, menino, moradores, instrumentos do trio, zonas e o feixe do objetivo
     rig.js                   esqueleto articulado, armas (remo, facão, bastão, ramo, foice, ferrão, tocha…) e poses
     jogadora.js · perigos.js · efeitos.js · fisica.js · entrada.js · audio.js · hud.js · fluxo.js · main.js
   estilos/                   base.css · site.css · jogo.css

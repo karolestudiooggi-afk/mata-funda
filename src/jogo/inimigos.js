@@ -139,7 +139,7 @@ function killEnemy(e) {
   e.dead = true; e.hp = 0; e.deadT = 0; e.state = 'dead'; e.J.tell.visible = false; e.invuln = false;
   if (G.lockT === e) G.lockT = null; SFX.oDie();
   if (e.def.feathers) feathers(V(e.pos.x, e.pos.y + 1.2, e.pos.z), 60, 4);
-  if (e.boss) { G.enemies.filter(x => x.summoned && !x.dead && !x.gone).forEach(killEnemy); G.fase.onBossDead(e); } else G.pl.kills++;
+  if (e.boss) { G.enemies.filter(x => x.summoned && !x.dead && !x.gone).forEach(killEnemy); G.fase.onBossDead(e); } else { G.pl.kills++; if (G.heroi.vidaPorAbate && !G.pl.dead) G.pl.hp = Math.min(G.pl.maxHp, G.pl.hp + G.heroi.vidaPorAbate); }
   if (G.fase.onKill) G.fase.onKill(e);
 }
 
@@ -294,8 +294,14 @@ function enterState(e, dt) {
 }
 
 // ---------- atualização ----------
+// atordoar (laço, pororoca, aparo): bicho pequeno também é arrastado; o Encantado só cambaleia
+export function atordoar(e, t, kb = null) {
+  if (e.dead || e.gone || e.hidden || ['eclipse', 'vanish', 'submerged', 'enter'].includes(e.state)) return false;
+  setE(e, 'stagger', { stagT: e.boss ? Math.min(t, 1.1) : t, kb: e.boss ? null : kb }); return true;
+}
 export function updateEnemy(e, dt) {
   if (e.gone) return;
+  if (e.lento > 0) { e.lento -= dt; dt *= e.lentoK || .5; } // na fumaça da Defumação
   e.st += dt; e.cd -= dt;
   // quem sumiu numa revoada sempre volta, mesmo se algo interromper o sumiço
   if (e.hidden && !e.dead && e.state !== 'vanish' && e.state !== 'submerged') { e.hidden = false; e.ghost = false; e.J.root.visible = true; e.dest = null; e.vfx = false; e.shrieked = false; }

@@ -396,4 +396,29 @@ export function modeloMapinguari() {
   J.finish(); return J;
 }
 
+// menino perdido (o curumim Zezinho): pequeno, de bermuda e camiseta, descalço
+export function modeloMenino() {
+  const J = buildRig({ bare: true, weapon: 'nada', detail: 1, scale: .62, eye: 0xffffff });
+  const pele = MAT.peleEscura;
+  pernasPele(J, pele, .95); bracosPele(J, pele, .95); maos(J, pele); pescoco(J, pele, .05); pes(J, 'descalco', null, pele);
+  calca(J, MAT.panoAzul, { curta: true }); camisa(J, MAT.panoAmarelo, { mangas: 'curta', larg: .95 });
+  rosto(J, pele, {}); cabelo(J, 'cacheado', MAT.cabelo);
+  J.head.scale.setScalar(1.25);
+  J.finish(); return J;
+}
+// moradores da Mata (quem pede ajuda nas missões)
+export function modeloMorador(o0 = {}) {
+  // as receitas das fases dão os panos pelo nome (MAT ainda não existe quando elas são lidas)
+  const o = Object.fromEntries(Object.entries(o0).map(([k, v]) => [k, ['pele', 'saia', 'calca', 'camisa'].includes(k) && typeof v === 'string' ? MAT[v] : v]));
+  const J = buildRig({ bare: true, weapon: 'nada', detail: 1, scale: o.escala || 1, eye: 0xffffff });
+  const pele = o.pele || MAT.pele;
+  bracosPele(J, pele); maos(J, pele); pescoco(J, pele); pes(J, 'alpargata', null, pele);
+  if (o.saia) { pernasPele(J, pele, .85); saia(J, o.saia, { fim: .14 }); } else calca(J, o.calca || MAT.panoMarrom);
+  camisa(J, o.camisa || MAT.algodao, { mangas: o.mangas || 'longa' });
+  rosto(J, pele, { bigode: o.bigode, corSobrancelha: o.cabelo === 'branco' ? MAT.cabeloBranco : MAT.cabelo });
+  cabelo(J, o.penteado || 'curto', o.cabelo === 'branco' ? MAT.cabeloBranco : MAT.cabelo);
+  if (o.chapeu) chapeu(J, o.chapeu);
+  J.finish(); return J;
+}
+
 export const ENCANTADOS = { corpoSeco: modeloCorpoSeco, pisadeira: modeloPisadeira, lobisomem: modeloLobisomem, matinta: modeloMatinta, mapinguari: modeloMapinguari };

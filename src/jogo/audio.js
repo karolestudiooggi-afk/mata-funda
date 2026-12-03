@@ -95,3 +95,28 @@ export function drum(dt) {
     tone(p % 2 ? 2600 : 2400, p % 4 === 2 ? .18 : .05, { type: 'triangle', g: p % 4 === 2 ? .05 : .025, bus: musicBus });
   }
 }
+
+// o trio da praça tocando forró depois que os instrumentos voltam (sanfona em modo mixolídio, zabumba e triângulo)
+let forroT = null, fp = 0;
+const ESCALA = [196, 220, 246.9, 261.6, 293.7, 329.6, 349.2, 392, 440, 493.9, 523.3];
+const FRASE = [7, 6, 5, 4, 5, 7, 4, 2, 3, 4, 5, 3, 4, 2, 1, 0, 4, 5, 6, 7, 8, 7, 6, 4, 5, 4, 3, 2, 1, 2, 3, 4];
+function sanfona(f, dur, delay) {
+  if (!AC || !soundOn) return; const t = AC.currentTime + delay;
+  for (const [k, ty, gg] of [[1, 'sawtooth', .022], [1.004, 'square', .012], [2, 'triangle', .01]]) {
+    const o = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter(); o.type = ty; o.frequency.value = f * k; fl.type = 'lowpass'; fl.frequency.value = 1800;
+    const vib = AC.createOscillator(), vg = AC.createGain(); vib.frequency.value = 5.5; vg.gain.value = f * .006; vib.connect(vg).connect(o.frequency); vib.start(t); vib.stop(t + dur + .1);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gg, t + .03); g.gain.setValueAtTime(gg, t + dur * .8); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    o.connect(fl).connect(g).connect(sfxBus); o.start(t); o.stop(t + dur + .05);
+  }
+}
+export function forro(on) {
+  if (forroT) { clearInterval(forroT); forroT = null; }
+  if (!on) return;
+  forroT = setInterval(() => {
+    if (!AC || !soundOn || AC.state !== 'running' || G.game === 'pause' || G.game === 'menu') return;
+    const p = fp++ % 8, n = FRASE[(fp >> 1) % FRASE.length];
+    if (p === 0 || p === 3) tone(80, .4, { f2: 48, g: .3 }); if (p === 6) noise(.06, { f: 1800, g: .09 });
+    tone(p % 2 ? 2600 : 2400, p % 4 === 2 ? .16 : .05, { type: 'triangle', g: p % 4 === 2 ? .03 : .015 });
+    if (p % 2 === 0) { sanfona(ESCALA[n], .26, 0); if (p === 0) sanfona(ESCALA[Math.max(0, n - 2)] / 2, .5, 0); }
+  }, 150);
+}

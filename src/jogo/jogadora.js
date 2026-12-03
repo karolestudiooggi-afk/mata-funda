@@ -9,9 +9,10 @@ import { SFX } from './audio.js';
 import { feathers, hitstop, shake, showBanner, sparks } from './efeitos.js';
 import { inArc, makeEnt, moveEnt } from './fisica.js';
 import { POSE, applyPose, mixPose } from './rig.js';
-import { hitEnemy, resetAll } from './inimigos.js';
+import { atordoar, hitEnemy, resetAll } from './inimigos.js';
 import { areaHit, clearHazards, playerBolt, playerBurst } from './perigos.js';
 import { HEROIS } from './herois.js';
+import { ESPECIAIS, limparEspeciais } from './especiais.js';
 
 const H = () => G.heroi;
 function aplicarFicha(p, h) {
@@ -66,6 +67,7 @@ export function updatePlayer(dt) {
   const p = G.pl, h = H(), PO = h.poses; p.st += dt;
   const regen = (p.blocking ? 14 : h.regen) * (G.assist ? 1.5 : 1);
   if (p.stamDelay > 0) p.stamDelay -= dt; else p.stam = Math.min(p.maxStam, p.stam + dt * regen);
+  if (p.espCd > 0) p.espCd -= dt;
   const dir = moveDir(), mag = Math.min(1, dir.length()); if (mag > .01) dir.divideScalar(Math.max(mag, 1e-3));
   let pose = PO.guard, speed = 0;
   p.inv = false; p.blocking = false; p.armorOn = false;
@@ -80,9 +82,15 @@ export function updatePlayer(dt) {
       if (take('atk')) { nextCombo(p); break; }
       if (take('hvy')) { startAttack('hv'); break; }
       if (take('heal')) { if (p.flasks > 0 && p.hp < p.maxHp) setP('heal'); else SFX.tick(); break; }
-      if (take('use')) { const u = nearUse(); if (u) { setP('kindle', { use: u }); p.yaw = Math.atan2(u.x - p.pos.x, u.z - p.pos.z); break; } }
+      if (take('esp')) {
+        const E = ESPECIAIS[h.id];
+        if (E && !(p.espCd > 0) && p.stam > 0) { setP('especial', { esp: E, espFeito: false }); p.espCd = E.cd; const tg = !E.livre && (G.lockT && !G.lockT.hidden ? G.lockT : softTarget(9)); if (tg) p.yaw = facing(p, tg); else if (mag > .2) p.yaw = Math.atan2(dir.x, dir.z); if (E.inicio) E.inicio(p); break; }
+        SFX.tick();
+      }
+      if (take('use')) { const u = nearUse(); if (u) { setP('kindle', { use: u, kindled: false }); p.yaw = Math.atan2(u.x - p.pos.x, u.z - p.pos.z); break; } }
       if (p.st > .5) p.combo = 0;
       p.blocking = IN.blk && p.stam > 0;
+      p.blockT = p.blocking ? (p.wasBlk ? p.blockT + dt : 0) : 0; p.wasBlk = p.blocking;
       const running = IN.run && mag > .5 && p.stam > 1 && !p.blocking;
       speed = mag * (p.blocking ? 1.25 : running ? h.run : h.walk) * (G.fase.slow || 1);
       if (running) { p.stam -= dt * 9; p.stamDelay = .25; }
@@ -108,11 +116,16 @@ export function updatePlayer(dt) {
         if (p.st > T) { p.J.root.visible = true; setP('move'); }
         break;
       }
+      // Tico emenda um segundo rolamento no meio do primeiro
+      if (h.duplo && !p.duplo && p.st > T * .35 && take('dge') && p.stam > 0) {
+        p.stam -= 10; p.stamDelay = .6; const d = mag > .2 ? dir.clone() : p.rollDir.clone(); p.J.body.rotation.x = 0;
+        setP('roll', { rollDir: d, backstep: false, duplo: true }); p.yaw = Math.atan2(d.x, d.z); SFX.roll(); feathers(V(p.pos.x, p.pos.y + .6, p.pos.z), 10, 2, .9); break;
+      }
       const k = p.st / T, v = (p.backstep ? R0.back : R0.v) * Math.pow(Math.max(0, 1 - k), .6);
       moveEnt(p, p.rollDir.x * v * dt, p.rollDir.z * v * dt);
       if (!p.backstep) p.J.body.rotation.x = TAU * easeIO(Math.min(1, p.st / (T * .8)));
       pose = POSE.roll; p.spd = 0;
-      if (p.st > T) { p.J.body.rotation.x = 0; setP('move'); }
+      if (p.st > T) { p.J.body.rotation.x = 0; setP('move', { duplo: false }); }
       break;
     }
     case 'attack': {
@@ -155,9 +168,16 @@ export function updatePlayer(dt) {
       break;
     }
     case 'kindle': {
-      pose = mixPose(PO.guard, POSE.kindle, Math.min(1, p.st / .5), p.pose);
-      if (!p.kindled && p.st > .9) { p.kindled = true; p.use.act(); }
-      if (p.st > 1.6) setP('move', { kindled: false });
+      // falar e chamar é rápido e de pé; pegar e colher é abaixado
+      const rap = p.use.rapido;
+      pose = rap ? PO.guard : mixPose(PO.guard, POSE.kindle, Math.min(1, p.st / .5), p.pose);
+      if (!p.kindled && p.st > (rap ? .2 : .9)) { p.kindled = true; p.use.act(); }
+      if (p.st > (rap ? .45 : 1.6)) setP('move', { kindled: false });
+      break;
+    }
+    case 'especial': {
+      pose = p.esp.update(p, dt, PO, dir, mag, (dx, dz) => moveEnt(p, dx, dz));
+      if (p.st > p.esp.dur) { if (p.esp.fim) p.esp.fim(p); setP('move'); }
       break;
     }
     case 'hurt': {
@@ -189,6 +209,12 @@ export function hurtPlayer(dmg, from, o = {}) {
   if (o.leve) {
     // veneno, brasa no chão: dói sem derrubar
     p.hp -= dmg; G.hurtK = Math.max(G.hurtK, .45); SFX.step && SFX.step();
+  } else if (blocked && H().aparo && p.blockT < (G.assist ? .34 : .22) && from && from.def) {
+    // Correnteza: defender no instante certo devolve o golpe e desequilibra quem atacou
+    SFX.shield(); SFX.splash(); sparks(V(p.pos.x - kb.x * .5, p.pos.y + 1.3, p.pos.z - kb.z * .5), 26, 4.2, 1, 1.2); hitstop(.12); shake(.25);
+    p.stam = Math.min(p.maxStam, p.stam + 10); p.blockT = 1;
+    if (!from.boss || from.poiseMax) { if (from.poiseMax) from.poise -= 45; atordoar(from, from.boss ? .9 : 1.2, V(from.pos.x - p.pos.x, 0, from.pos.z - p.pos.z).normalize().multiplyScalar(3)); }
+    showBanner('Aparo!', '', false, .9);
   } else if (blocked) {
     p.stam -= dmg * H().block; p.stamDelay = .9; SFX.block(); sparks(V(p.pos.x - kb.x * .4, p.pos.y + 1.25, p.pos.z - kb.z * .4), 16, 3.5, .8); hitstop(.05); shake(.15);
     if (p.stam < 0) { p.stam = 0; p.hp -= dmg * .45; setP('hurt', { hurtT: .75, kb: kb.multiplyScalar(3) }); showBanner('Guarda quebrada', '', true, 1.2); }
@@ -205,13 +231,13 @@ export function hurtPlayer(dmg, from, o = {}) {
 }
 export function killPlayer() {
   const p = G.pl; p.dead = true; p.hp = 0; p.state = 'dead'; p.deaths++; G.deadT = 0; G.lockT = null; SFX.death(); p.J.root.visible = true;
-  showBanner('Você caiu', G.assist ? 'Levanta! Você volta na última fogueira.' : 'A Ferrugem avança', true, 3);
+  showBanner('Você caiu', G.assist ? 'Levanta! Você volta no último ponto seguro.' : 'A Ferrugem avança', true, 3);
 }
 export function respawn() {
   const p = G.pl; p.dead = false; p.hp = p.maxHp; p.stam = p.maxStam; p.flasks = p.maxFlasks;
   p.pos.copy(p.check); p.pos.y = groundY(p.pos.x, p.pos.z); p.yaw = p.checkYaw; G.cam.yaw = p.checkYaw;
   p.J.body.rotation.x = 0; p.J.root.visible = true; setP('move');
-  clearHazards(); resetAll();
+  clearHazards(); resetAll(); limparEspeciais(); p.espCd = 0;
   if (G.fase.onRespawn) G.fase.onRespawn();
   G.fadeT = 0;
 }

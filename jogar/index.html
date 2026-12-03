@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;700&family=Rye&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;700&family=Rye&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/estilos/jogo.css">
 </head>
 <body>
@@ -30,6 +30,7 @@
     <div class="hero-tag" id="hero-tag"></div>
     <div class="bar" aria-label="Vida"><i class="lag" id="hp-lag"></i><i id="hp"></i></div>
     <div class="bar st" aria-label="Fôlego"><i id="st"></i></div>
+    <div class="esp" id="esp" aria-label="Habilidade especial"><span class="esp-k kb">C</span><span class="esp-k gp-i">Y</span><span class="esp-n" id="esp-n"></span><i class="esp-f" id="esp-f"></i></div>
     <div class="flasks"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill="currentColor" d="M6 1h4v4l4 5v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7l4-5z"/></svg><span id="fl">3</span></div>
   </div>
   <div id="ebars" aria-hidden="true"></div>
@@ -39,6 +40,7 @@
   <div id="banner"><span class="t"></span><span class="s"></span></div>
   <div id="boss"><div class="name"></div><div class="bar"><i class="lag" id="bhp-lag"></i><i id="bhp"></i></div></div>
   <div id="lock"></div>
+  <div id="mapa" aria-hidden="true"><canvas id="minimapa" width="200" height="200"></canvas><span class="mapa-n">N</span><span class="cad-mini">Caderno <b class="cad-n">0/16</b></span></div>
   <button class="menu-btn" id="pause-btn" type="button">Pausa</button>
   <aside id="ajuda" aria-label="Controles">
     <b>Controles</b> <span class="kb"><span class="k">H</span> esconde</span><span class="gp-i"><span class="xb">View</span> esconde</span>
@@ -47,18 +49,19 @@
       <li><span class="k">Clique</span> atacar · <span class="k">F</span> golpe forte</li>
       <li><span class="k">Botão direito</span> defender</li>
       <li><span class="k">Espaço</span> esquivar (rolar)</li>
-      <li><span class="k">R</span> garrafada (cura) · <span class="k">E</span> acender / usar</li>
-      <li><span class="k">Q</span> mirar no inimigo · <span class="k">Esc</span> pausa</li>
+      <li><span class="k">R</span> garrafada (cura) · <span class="k">E</span> falar / pegar / colher</li>
+      <li><span class="k">C</span> especial do Guardião · <span class="k">Q</span> mirar</li>
+      <li><span class="k">M</span> caderno de plantas · <span class="k">Esc</span> pausa</li>
     </ul>
     <ul class="gp">
       <li><span class="xb">L</span> andar · <span class="xb">L3</span> correr (ou empurre até o fim)</li>
       <li><span class="xb">RB</span> atacar · <span class="xb">RT</span> golpe forte</li>
       <li><span class="xb">LB</span> defender</li>
       <li><span class="xb b">B</span> esquivar (rolar)</li>
-      <li><span class="xb x">X</span> curar · <span class="xb a">A</span> acender / usar</li>
-      <li><span class="xb">R3</span> mirar · <span class="xb">Menu</span> pausa</li>
+      <li><span class="xb x">X</span> curar · <span class="xb a">A</span> falar / pegar / colher</li>
+      <li><span class="xb y">Y</span> especial · <span class="xb">R3</span> mirar · <span class="xb">Menu</span> pausa</li>
     </ul>
-    <p>Losango vermelho sobre a cabeça = golpe vindo. Role na hora.</p>
+    <p>Siga o feixe de luz e o mapa no canto. Brilho dourado no chão = planta para o caderno.</p>
   </aside>
 </div>
 
@@ -69,8 +72,9 @@
   <button class="tb" id="t-dge" type="button">Esquivar</button>
   <button class="tb" id="t-blk" type="button">Defender</button>
   <button class="tb" id="t-heal" type="button">Curar</button>
-  <button class="tb" id="t-use" type="button">Acender</button>
+  <button class="tb" id="t-use" type="button">Usar</button>
   <button class="tb" id="t-lock" type="button">Mirar</button>
+  <button class="tb esp-t" id="t-esp" type="button">Especial</button>
 </div>
 
 <section class="screen sel" id="start" hidden>
@@ -98,10 +102,11 @@
       <div><b>Mouse</b> girar a câmera</div><div><b>Clique</b> atacar</div>
       <div><b>Botão direito</b> defender</div><div><b>F</b> golpe forte</div>
       <div><b>Espaço</b> esquivar</div><div><b>R</b> garrafada (cura)</div>
-      <div><b>E</b> acender fogueira</div><div><b>Q</b> mirar no inimigo</div>
-      <div><b>H</b> mostrar/esconder teclas</div><div><b>← →</b> trocar de Guardião aqui</div>
+      <div><b>E</b> falar, pegar, colher</div><div><b>Q</b> mirar no inimigo</div>
+      <div><b>C</b> especial do Guardião</div><div><b>H</b> mostrar/esconder teclas</div><div><b>← →</b> trocar de Guardião aqui</div>
     </div>
-    <p class="small" id="keys-pad">Controle: analógicos movem e giram a câmera · RB atacar · RT golpe forte · LB defender · B esquivar · A interagir · X curar · R3 mirar · Select mostra as teclas.</p>
+    <button class="btn ghost cad-btn" type="button">Caderno de plantas <b class="cad-n">0/16</b></button>
+    <p class="small" id="keys-pad">Controle: analógicos movem e giram a câmera · RB atacar · RT golpe forte · LB defender · B esquivar · A interagir · X curar · Y especial · R3 mirar · Select mostra as teclas.</p>
     <p class="small">Use fones de ouvido.</p>
   </div>
 </section>
@@ -113,6 +118,7 @@
       <button class="btn" id="resume" type="button">Continuar</button>
       <button class="btn ghost" id="snd" type="button">Som: ligado</button>
       <button class="btn ghost" id="help-btn" type="button">Mostrar/esconder teclas</button>
+      <button class="btn ghost cad-btn" type="button">Caderno de plantas <b class="cad-n">0/16</b></button>
       <button class="btn ghost" id="restart" type="button">Recomeçar a fase</button>
     </div>
     <button class="assist-btn" type="button" aria-pressed="false">Modo assistido: <b>desligado</b><span>Vale na hora, sem recomeçar a fase.</span></button>
@@ -133,6 +139,29 @@
     <p id="e-msg"></p>
     <p class="small gp nav-gp" style="text-align:center"><span class="xb a">A</span> continuar · <span class="xb y">Y</span> jogar de novo</p>
     <div class="row"><button class="btn" id="next" type="button">Próxima fase</button><a class="btn ghost" id="wish-end" href="/#lista">Entrar na lista de desejos</a><button class="btn ghost" id="again" type="button">Jogar de novo</button><a class="btn ghost" href="/">Voltar ao site</a></div>
+  </div>
+</section>
+
+<section id="planta" class="px-pop" hidden role="dialog" aria-modal="true" aria-labelledby="px-nome">
+  <div class="px-card">
+    <div class="px-top"><span class="px-num">Nº 01 / 16</span><span class="px-novo">Nova no caderno!</span></div>
+    <div class="px-corpo">
+      <div class="px-arte"><canvas width="32" height="32" aria-hidden="true"></canvas></div>
+      <div class="px-tit"><h2 class="px-nome" id="px-nome"></h2><p class="px-ci"></p></div>
+    </div>
+    <dl class="px-dl"></dl>
+    <p class="px-aviso">Ficha de jogo, com informação de uso popular. Não é receita: nenhuma planta deve ser usada sem orientação profissional.</p>
+    <button class="px-btn" type="button">Guardar no caderno <span class="kb">[E]</span><span class="gp-i">[A]</span></button>
+  </div>
+</section>
+
+<section class="screen" id="caderno" hidden aria-labelledby="cad-h">
+  <div class="card wide cad-card">
+    <h1 id="cad-h">Caderno de plantas</h1>
+    <h2 class="cad-conta">0 de 16 plantas</h2>
+    <p class="small">Plantas nativas e de quintal do Nordeste que os Guardiões encontram pela mata. Toque numa planta achada para reler a ficha.</p>
+    <div class="cad-grid"></div>
+    <div class="row"><button class="btn" id="cad-fechar" type="button">Voltar</button></div>
   </div>
 </section>
 

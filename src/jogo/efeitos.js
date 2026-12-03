@@ -78,7 +78,7 @@ export function groundMark(x, y, z, r, dur, color = [1, .2, .06]) {
 
 // ---------- fogo (paredes e colunas) ----------
 // paletas do fogo: comum, frio (Maeve), violeta (Bispo) e luz (luar)
-export const PALETAS = { fogo: [[.85, .14, .02], [1, .62, .22]], frio: [[.1, .35, .9], [.65, .95, 1]], violeta: [[.45, .1, .85], [.85, .6, 1]], luz: [[.85, .55, .18], [1, .88, .55]], veneno: [[.18, .55, .04], [.7, 1, .3]], sangue: [[.6, .02, .05], [1, .32, .22]], areia: [[.6, .36, .1], [.9, .72, .4]], vidro: [[.06, .4, .55], [.45, .8, .9]], estrela: [[.12, .18, .7], [.5, .56, .95]], vento: [[.25, .45, .3], [.75, .95, .75]] };
+export const PALETAS = { fumaca: [[.3, .36, .26], [.8, .88, .66]], fogo: [[.85, .14, .02], [1, .62, .22]], frio: [[.1, .35, .9], [.65, .95, 1]], violeta: [[.45, .1, .85], [.85, .6, 1]], luz: [[.85, .55, .18], [1, .88, .55]], veneno: [[.18, .55, .04], [.7, 1, .3]], sangue: [[.6, .02, .05], [1, .32, .22]], areia: [[.6, .36, .1], [.9, .72, .4]], vidro: [[.06, .4, .55], [.45, .8, .9]], estrela: [[.12, .18, .7], [.5, .56, .95]], vento: [[.25, .45, .3], [.75, .95, .75]] };
 const pal = p => PALETAS[p === true ? 'frio' : (p || 'fogo')] || PALETAS.fogo;
 export function fireBandMat(p = 'fogo') {
   const [c1, c2] = pal(p);

@@ -6,7 +6,8 @@ import { MOON_DIR, SKY_U, groundY, skyPalette, world } from '../motor/mundo.js';
 import { criarAmbiente, criarPos, criarRenderer } from '../motor/render.js';
 import { G, $, dist, easeIO, enemiesAlive, turnTo, facing, pref } from './estado.js';
 import { drum, music } from './audio.js';
-import { IN, gatherInput, initInput, press, readPad, take } from './entrada.js';
+import { IN, gatherInput, initInput, lockPointer, press, readPad, take } from './entrada.js';
+import { updateEspeciais } from './especiais.js';
 import { initFx, updateFx } from './efeitos.js';
 import { criarJogadora, respawn, softTarget, updatePlayer } from './jogadora.js';
 import { HEROIS } from './herois.js';
@@ -58,13 +59,14 @@ const plLight = new THREE.PointLight(0xffb070, 2.2, 9, 1.6); scene.add(plLight);
 const moonBase = new THREE.Color(LZ.moon || 0xa9bce6), moonRed = new THREE.Color(0xff5a3a), moonI = F.moon || 3.0;
 const moonL = new THREE.DirectionalLight(moonBase, moonI);
 moonL.castShadow = true; moonL.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
-Object.assign(moonL.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 5, far: 90 });
+const SH = F.aberta ? 16 : 11; Object.assign(moonL.shadow.camera, { left: -SH, right: SH, top: SH, bottom: -SH, near: 5, far: 90 });
 moonL.shadow.bias = -.0008; moonL.shadow.normalBias = .05; scene.add(moonL, moonL.target);
 const fill = new THREE.DirectionalLight(LZ.fill || 0x6a7a9c, (F.fill || .6) * 1.5); fill.position.set(-4, 3, 10); scene.add(fill);
 const LDIR = F.lightDir ? V(...F.lightDir).normalize() : MOON_DIR;
 const { composer, final: FINAL, resize: posResize } = criarPos(renderer, scene, camera);
 FINAL.uniforms.uVig.value = .72; FINAL.uniforms.uLift.value = 1; // bordas menos escuras e sombras um pouco erguidas
 initFx(); initInput(canvas); initHUD(); setupScreens(info);
+G.relock = () => { if (!G.pad && !G.isTouch) lockPointer(); };
 
 // ---------- mira ----------
 function toggleLock() {
@@ -75,7 +77,7 @@ function toggleLock() {
 }
 
 // ---------- câmera ----------
-const camGoal = V(), camLookV = V(0, 1.5, 10), _tgt = V(), _intro = V(...F.introFrom);
+const camGoal = V(), camLookV = V(0, 1.5, 10), _tgt = V(), _intro = V(...F.introFrom), _dir = V(), _ray = new THREE.Raycaster();
 G.onStart = () => { _intro.copy(camera.position); G.pl.yaw = SY; G.cam.yaw = SY; };
 function updateCamera(dt) {
   const pl = G.pl, C = G.cam, lt = G.lockT && !G.lockT.hidden ? G.lockT : null;
@@ -88,6 +90,12 @@ function updateCamera(dt) {
   camGoal.set(tgt.x - fx * cp * C.dist - fz * .45, tgt.y + Math.sin(C.pitch) * C.dist, tgt.z - fz * cp * C.dist + fx * .45);
   camGoal.y = Math.max(camGoal.y, groundY(camGoal.x, camGoal.z) + .35, (F.water || -99) + .3);
   if (F.camClamp) F.camClamp(camGoal);
+  // nos mapas abertos a câmera encosta na parede em vez de atravessar a casa
+  const sol = F.mapa && F.mapa.solidos;
+  if (sol && sol.length) {
+    _dir.subVectors(camGoal, tgt); const L = _dir.length();
+    if (L > .5) { _ray.set(tgt, _dir.divideScalar(L)); _ray.far = L; const near = sol.filter(g => g.position.distanceToSquared(tgt) < 196); const hit = near.length && _ray.intersectObjects(near, true)[0]; if (hit) camGoal.copy(tgt).addScaledVector(_dir, Math.max(.6, hit.distance - .35)); }
+  }
   if (G.introCam > 0) { const k = 1 - G.introCam / 2.6; camGoal.lerp(_intro, 1 - easeIO(k)); G.introCam -= dt; }
   camera.position.lerp(camGoal, 1 - Math.exp(-dt * 14));
   camLookV.lerp(V(tgt.x + fx * 2, tgt.y - .1, tgt.z + fz * 2), 1 - Math.exp(-dt * 14));
@@ -120,11 +128,11 @@ function frame() {
   let dt = rdt;
   if (G.hitStop > 0) { G.hitStop -= rdt; dt = rdt * .05; }
   if (G.slowT > 0) { G.slowT -= rdt; dt *= .3; }
-  if (G.game === 'pause') dt = 0;
+  if (G.game === 'pause' || G.game === 'planta') dt = 0;
   G.now += dt;
   WIND.uTime.value = t; SKY_U.uTime.value = t;
   readPad(rdt);
-  if (G.game === 'play' || G.game === 'end') {
+  if (G.game === 'play' || G.game === 'end' || G.game === 'planta') {
     if (G.game === 'play') {
       gatherInput();
       if (take('lock')) toggleLock();
@@ -149,7 +157,7 @@ function frame() {
   SKY_U.uEclipse.value = ek; scene.fog.color.lerpColors(fogBase, fogRed, ek); moonL.color.lerpColors(moonBase, moonRed, ek * .85);
   hemi.color.lerpColors(hemiBase, hemiRed, ek);
   // efeitos e som
-  updateFx(dt); drum(rdt);
+  updateFx(dt); updateEspeciais(dt); drum(rdt);
   const want = !!(boss && boss.active && !boss.dead && boss.state !== 'idle' && G.game === 'play');
   if (want !== musicOn) { musicOn = want; music(want); }
   for (const u of world.update) u(t);
@@ -164,14 +172,14 @@ function frame() {
   const fadeGoal = pl.dead && G.deadT > 2.6 ? 0 : (G.game === 'menu' ? .92 : 1);
   G.fadeT = lerp(G.fadeT, fadeGoal, Math.min(1, rdt * (fadeGoal < G.fadeT ? 2.5 : 1.2))); FINAL.uniforms.uFade.value = G.fadeT;
   FINAL.uniforms.uTime.value = t;
-  if (G.game === 'play') updateHUD(rdt, camera);
+  if (G.game === 'play' || G.game === 'planta') updateHUD(rdt, camera);
   composer.render(rdt);
   frames++; acc += rdt; if (acc > 2.5) { const fps = frames / acc; frames = 0; acc = 0; if (fps < 38 && PR > .7) { PR = Math.max(.7, PR - .2); resize(); } }
   requestAnimationFrame(frame);
 }
-step(4, 'Acendendo as fogueiras…'); await tick();
+step(4, 'Espalhando as plantas…'); await tick();
 renderer.compile(scene, camera);
-if (location.search.includes('dbg')) window.__dbg = { THREE, scene, camera, G, IN, press, world, F, startGame, galeria: () => Promise.all([import('./vestes.js'), import('./herois.js'), import('./rig.js'), import('./estado.js'), import('./chefes.js')]), get game() { return G.game; }, set camYaw(v) { G.cam.yaw = v; } };
+if (location.search.includes("dbg")) window.__dbg = { THREE, scene, camera, renderer, G, IN, press, world, F, startGame, galeria: () => Promise.all([import('./vestes.js'), import('./herois.js'), import('./rig.js'), import('./estado.js'), import('./chefes.js')]), get game() { return G.game; }, set camYaw(v) { G.cam.yaw = v; } };
 step(5, 'Pronto.'); window.__ostOK = true;
 const ld = $('#loader'); ld.classList.add('done'); setTimeout(() => ld.remove(), 1100);
 $('#start').hidden = false; $('#go').focus();
